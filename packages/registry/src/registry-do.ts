@@ -4,11 +4,13 @@ import type {
 	Flow,
 	FlowApproval,
 	FlowDecision,
+	FlowEntry,
 	FlowRun,
 	FlowRunDetail,
 	FlowSave,
 	FlowSecretRef,
 	FlowStart,
+	FlowStarts,
 	FlowSummary,
 } from "@gateweave/agents-model";
 import {
@@ -2304,6 +2306,14 @@ export class RegistryDO extends DurableObject {
 
 	getFlow(flowId: string): Flow | null {
 		return this.#flows.getFlow(flowId);
+	}
+
+	listFlowEntries(): FlowEntry[] {
+		return this.#flows.listFlowEntries();
+	}
+
+	flowStarts(flowId: string): FlowStarts | null {
+		return this.#flows.flowStarts(flowId);
 	}
 
 	async saveFlow(input: FlowSave, by: string): Promise<Flow | FlowRefusal> {

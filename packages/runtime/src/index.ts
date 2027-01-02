@@ -25,6 +25,7 @@ export {
 	callTrackTool,
 	checkMcpServer,
 	checkTrackAgent,
+	exactTrackDestination,
 	type OAuthProviders,
 	type TrackAgentIdentity,
 	type TrackCallResult,

@@ -198,6 +198,16 @@ export function auditSentence(event: AuditEvent, people: People): string {
 			return `deleted the trigger ${label}`;
 		case "trigger.secretReplaced":
 			return `gave the trigger ${label} a new secret`;
+		case "flow.created":
+			return `created the flow ${label}`;
+		case "flow.updated":
+			return `changed the flow ${label}`;
+		case "flow.turnedOn":
+			return `turned the flow ${label} on`;
+		case "flow.turnedOff":
+			return `turned the flow ${label} off`;
+		case "flow.secretReplaced":
+			return `gave the flow ${label}'s webhook a new secret`;
 		case "trackTriage.setUp":
 			return `set up Track triage with the agent ${label}${trackHost(detail.track)}`;
 		case "trackWork.setUp":

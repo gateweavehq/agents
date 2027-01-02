@@ -723,8 +723,8 @@ function isAgentKeyBearer(value: string | null): boolean {
 	return v.is(trackAgentKey, value.slice("Bearer ".length));
 }
 
-/** The one address the header may travel to: HTTPS, this host and path, no port or userinfo. */
-function exactTrackDestination(raw: string): boolean {
+/** Track's one MCP address: HTTPS, this host and path, no port or userinfo. */
+export function exactTrackDestination(raw: string): boolean {
 	try {
 		return new URL(raw).href === TRACK_MCP_URL;
 	} catch {

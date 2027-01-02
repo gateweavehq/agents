@@ -33,6 +33,8 @@ import { Route as WorkspaceAgentsAgentIdRouteImport } from './routes/$workspace/
 import { Route as WorkspaceAssetsAssetIdRouteImport } from './routes/$workspace/assets.$assetId'
 import { Route as WorkspaceChatIndexRouteImport } from './routes/$workspace/chat.index'
 import { Route as WorkspaceChatConversationIdRouteImport } from './routes/$workspace/chat.$conversationId'
+import { Route as WorkspaceFlowsIndexRouteImport } from './routes/$workspace/flows.index'
+import { Route as WorkspaceFlowsNewRouteImport } from './routes/$workspace/flows.new'
 import { Route as WorkspaceProjectsIndexRouteImport } from './routes/$workspace/projects.index'
 import { Route as WorkspaceProjectsProjectIdRouteImport } from './routes/$workspace/projects.$projectId'
 import { Route as WorkspaceRepositoriesIndexRouteImport } from './routes/$workspace/repositories.index'
@@ -65,8 +67,10 @@ import { Route as ApiMcpOauthCallbackRouteImport } from './routes/api/mcp-oauth/
 import { Route as ApiMcpOauthConnectRouteImport } from './routes/api/mcp-oauth/connect'
 import { Route as ApiTrackConnectedRouteImport } from './routes/api/track/connected'
 import { Route as ApiTrackSourceConnectedRouteImport } from './routes/api/track/source-connected'
+import { Route as WorkspaceFlowsFlowIdIndexRouteImport } from './routes/$workspace/flows.$flowId.index'
 import { Route as WorkspaceWikiRepositoryIdChar123PageChar125RouteImport } from './routes/$workspace/wiki.$repositoryId.{-$page}'
 import { Route as ApiTriggersWorkspaceIdTriggerIdRouteImport } from './routes/api/triggers/$workspaceId.$triggerId'
+import { Route as WorkspaceFlowsFlowIdRunsRunIdRouteImport } from './routes/$workspace/flows.$flowId.runs.$runId'
 import { Route as ApiGitlabWebhooksWorkspaceIdConnectionIdRouteImport } from './routes/api/gitlab/webhooks.$workspaceId.$connectionId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -190,6 +194,16 @@ const WorkspaceChatConversationIdRoute =
     path: '/$conversationId',
     getParentRoute: () => WorkspaceChatRoute,
   } as any)
+const WorkspaceFlowsIndexRoute = WorkspaceFlowsIndexRouteImport.update({
+  id: '/flows/',
+  path: '/flows/',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceFlowsNewRoute = WorkspaceFlowsNewRouteImport.update({
+  id: '/flows/new',
+  path: '/flows/new',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
 const WorkspaceProjectsIndexRoute = WorkspaceProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -357,6 +371,12 @@ const ApiTrackSourceConnectedRoute = ApiTrackSourceConnectedRouteImport.update({
   path: '/api/track/source-connected',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkspaceFlowsFlowIdIndexRoute =
+  WorkspaceFlowsFlowIdIndexRouteImport.update({
+    id: '/flows/$flowId/',
+    path: '/flows/$flowId/',
+    getParentRoute: () => WorkspaceRoute,
+  } as any)
 const WorkspaceWikiRepositoryIdChar123PageChar125Route =
   WorkspaceWikiRepositoryIdChar123PageChar125RouteImport.update({
     id: '/wiki/$repositoryId/{-$page}',
@@ -368,6 +388,12 @@ const ApiTriggersWorkspaceIdTriggerIdRoute =
     id: '/api/triggers/$workspaceId/$triggerId',
     path: '/api/triggers/$workspaceId/$triggerId',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const WorkspaceFlowsFlowIdRunsRunIdRoute =
+  WorkspaceFlowsFlowIdRunsRunIdRouteImport.update({
+    id: '/flows/$flowId/runs/$runId',
+    path: '/flows/$flowId/runs/$runId',
+    getParentRoute: () => WorkspaceRoute,
   } as any)
 const ApiGitlabWebhooksWorkspaceIdConnectionIdRoute =
   ApiGitlabWebhooksWorkspaceIdConnectionIdRouteImport.update({
@@ -399,6 +425,7 @@ export interface FileRoutesByFullPath {
   '/$workspace/agents/$agentId': typeof WorkspaceAgentsAgentIdRoute
   '/$workspace/assets/$assetId': typeof WorkspaceAssetsAssetIdRoute
   '/$workspace/chat/$conversationId': typeof WorkspaceChatConversationIdRoute
+  '/$workspace/flows/new': typeof WorkspaceFlowsNewRoute
   '/$workspace/projects/$projectId': typeof WorkspaceProjectsProjectIdRoute
   '/$workspace/repositories/$repositoryId': typeof WorkspaceRepositoriesRepositoryIdRoute
   '/$workspace/runs/$runId': typeof WorkspaceRunsRunIdRoute
@@ -426,6 +453,7 @@ export interface FileRoutesByFullPath {
   '/api/track/source-connected': typeof ApiTrackSourceConnectedRoute
   '/$workspace/agents/': typeof WorkspaceAgentsIndexRoute
   '/$workspace/chat/': typeof WorkspaceChatIndexRoute
+  '/$workspace/flows/': typeof WorkspaceFlowsIndexRoute
   '/$workspace/projects/': typeof WorkspaceProjectsIndexRoute
   '/$workspace/repositories/': typeof WorkspaceRepositoriesIndexRoute
   '/$workspace/runs/': typeof WorkspaceRunsIndexRoute
@@ -435,6 +463,8 @@ export interface FileRoutesByFullPath {
   '/$workspace/wiki/': typeof WorkspaceWikiIndexRoute
   '/$workspace/wiki/$repositoryId/{-$page}': typeof WorkspaceWikiRepositoryIdChar123PageChar125Route
   '/api/triggers/$workspaceId/$triggerId': typeof ApiTriggersWorkspaceIdTriggerIdRoute
+  '/$workspace/flows/$flowId/': typeof WorkspaceFlowsFlowIdIndexRoute
+  '/$workspace/flows/$flowId/runs/$runId': typeof WorkspaceFlowsFlowIdRunsRunIdRoute
   '/api/gitlab/webhooks/$workspaceId/$connectionId': typeof ApiGitlabWebhooksWorkspaceIdConnectionIdRoute
 }
 export interface FileRoutesByTo {
@@ -457,6 +487,7 @@ export interface FileRoutesByTo {
   '/$workspace/agents/$agentId': typeof WorkspaceAgentsAgentIdRoute
   '/$workspace/assets/$assetId': typeof WorkspaceAssetsAssetIdRoute
   '/$workspace/chat/$conversationId': typeof WorkspaceChatConversationIdRoute
+  '/$workspace/flows/new': typeof WorkspaceFlowsNewRoute
   '/$workspace/projects/$projectId': typeof WorkspaceProjectsProjectIdRoute
   '/$workspace/repositories/$repositoryId': typeof WorkspaceRepositoriesRepositoryIdRoute
   '/$workspace/runs/$runId': typeof WorkspaceRunsRunIdRoute
@@ -484,6 +515,7 @@ export interface FileRoutesByTo {
   '/api/track/source-connected': typeof ApiTrackSourceConnectedRoute
   '/$workspace/agents': typeof WorkspaceAgentsIndexRoute
   '/$workspace/chat': typeof WorkspaceChatIndexRoute
+  '/$workspace/flows': typeof WorkspaceFlowsIndexRoute
   '/$workspace/projects': typeof WorkspaceProjectsIndexRoute
   '/$workspace/repositories': typeof WorkspaceRepositoriesIndexRoute
   '/$workspace/runs': typeof WorkspaceRunsIndexRoute
@@ -493,6 +525,8 @@ export interface FileRoutesByTo {
   '/$workspace/wiki': typeof WorkspaceWikiIndexRoute
   '/$workspace/wiki/$repositoryId/{-$page}': typeof WorkspaceWikiRepositoryIdChar123PageChar125Route
   '/api/triggers/$workspaceId/$triggerId': typeof ApiTriggersWorkspaceIdTriggerIdRoute
+  '/$workspace/flows/$flowId': typeof WorkspaceFlowsFlowIdIndexRoute
+  '/$workspace/flows/$flowId/runs/$runId': typeof WorkspaceFlowsFlowIdRunsRunIdRoute
   '/api/gitlab/webhooks/$workspaceId/$connectionId': typeof ApiGitlabWebhooksWorkspaceIdConnectionIdRoute
 }
 export interface FileRoutesById {
@@ -519,6 +553,7 @@ export interface FileRoutesById {
   '/$workspace/agents/$agentId': typeof WorkspaceAgentsAgentIdRoute
   '/$workspace/assets/$assetId': typeof WorkspaceAssetsAssetIdRoute
   '/$workspace/chat/$conversationId': typeof WorkspaceChatConversationIdRoute
+  '/$workspace/flows/new': typeof WorkspaceFlowsNewRoute
   '/$workspace/projects/$projectId': typeof WorkspaceProjectsProjectIdRoute
   '/$workspace/repositories/$repositoryId': typeof WorkspaceRepositoriesRepositoryIdRoute
   '/$workspace/runs/$runId': typeof WorkspaceRunsRunIdRoute
@@ -546,6 +581,7 @@ export interface FileRoutesById {
   '/api/track/source-connected': typeof ApiTrackSourceConnectedRoute
   '/$workspace/agents/': typeof WorkspaceAgentsIndexRoute
   '/$workspace/chat/': typeof WorkspaceChatIndexRoute
+  '/$workspace/flows/': typeof WorkspaceFlowsIndexRoute
   '/$workspace/projects/': typeof WorkspaceProjectsIndexRoute
   '/$workspace/repositories/': typeof WorkspaceRepositoriesIndexRoute
   '/$workspace/runs/': typeof WorkspaceRunsIndexRoute
@@ -555,6 +591,8 @@ export interface FileRoutesById {
   '/$workspace/wiki/': typeof WorkspaceWikiIndexRoute
   '/$workspace/wiki/$repositoryId/{-$page}': typeof WorkspaceWikiRepositoryIdChar123PageChar125Route
   '/api/triggers/$workspaceId/$triggerId': typeof ApiTriggersWorkspaceIdTriggerIdRoute
+  '/$workspace/flows/$flowId/': typeof WorkspaceFlowsFlowIdIndexRoute
+  '/$workspace/flows/$flowId/runs/$runId': typeof WorkspaceFlowsFlowIdRunsRunIdRoute
   '/api/gitlab/webhooks/$workspaceId/$connectionId': typeof ApiGitlabWebhooksWorkspaceIdConnectionIdRoute
 }
 export interface FileRouteTypes {
@@ -582,6 +620,7 @@ export interface FileRouteTypes {
     | '/$workspace/agents/$agentId'
     | '/$workspace/assets/$assetId'
     | '/$workspace/chat/$conversationId'
+    | '/$workspace/flows/new'
     | '/$workspace/projects/$projectId'
     | '/$workspace/repositories/$repositoryId'
     | '/$workspace/runs/$runId'
@@ -609,6 +648,7 @@ export interface FileRouteTypes {
     | '/api/track/source-connected'
     | '/$workspace/agents/'
     | '/$workspace/chat/'
+    | '/$workspace/flows/'
     | '/$workspace/projects/'
     | '/$workspace/repositories/'
     | '/$workspace/runs/'
@@ -618,6 +658,8 @@ export interface FileRouteTypes {
     | '/$workspace/wiki/'
     | '/$workspace/wiki/$repositoryId/{-$page}'
     | '/api/triggers/$workspaceId/$triggerId'
+    | '/$workspace/flows/$flowId/'
+    | '/$workspace/flows/$flowId/runs/$runId'
     | '/api/gitlab/webhooks/$workspaceId/$connectionId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -640,6 +682,7 @@ export interface FileRouteTypes {
     | '/$workspace/agents/$agentId'
     | '/$workspace/assets/$assetId'
     | '/$workspace/chat/$conversationId'
+    | '/$workspace/flows/new'
     | '/$workspace/projects/$projectId'
     | '/$workspace/repositories/$repositoryId'
     | '/$workspace/runs/$runId'
@@ -667,6 +710,7 @@ export interface FileRouteTypes {
     | '/api/track/source-connected'
     | '/$workspace/agents'
     | '/$workspace/chat'
+    | '/$workspace/flows'
     | '/$workspace/projects'
     | '/$workspace/repositories'
     | '/$workspace/runs'
@@ -676,6 +720,8 @@ export interface FileRouteTypes {
     | '/$workspace/wiki'
     | '/$workspace/wiki/$repositoryId/{-$page}'
     | '/api/triggers/$workspaceId/$triggerId'
+    | '/$workspace/flows/$flowId'
+    | '/$workspace/flows/$flowId/runs/$runId'
     | '/api/gitlab/webhooks/$workspaceId/$connectionId'
   id:
     | '__root__'
@@ -701,6 +747,7 @@ export interface FileRouteTypes {
     | '/$workspace/agents/$agentId'
     | '/$workspace/assets/$assetId'
     | '/$workspace/chat/$conversationId'
+    | '/$workspace/flows/new'
     | '/$workspace/projects/$projectId'
     | '/$workspace/repositories/$repositoryId'
     | '/$workspace/runs/$runId'
@@ -728,6 +775,7 @@ export interface FileRouteTypes {
     | '/api/track/source-connected'
     | '/$workspace/agents/'
     | '/$workspace/chat/'
+    | '/$workspace/flows/'
     | '/$workspace/projects/'
     | '/$workspace/repositories/'
     | '/$workspace/runs/'
@@ -737,6 +785,8 @@ export interface FileRouteTypes {
     | '/$workspace/wiki/'
     | '/$workspace/wiki/$repositoryId/{-$page}'
     | '/api/triggers/$workspaceId/$triggerId'
+    | '/$workspace/flows/$flowId/'
+    | '/$workspace/flows/$flowId/runs/$runId'
     | '/api/gitlab/webhooks/$workspaceId/$connectionId'
   fileRoutesById: FileRoutesById
 }
@@ -937,6 +987,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/$workspace/chat/$conversationId'
       preLoaderRoute: typeof WorkspaceChatConversationIdRouteImport
       parentRoute: typeof WorkspaceChatRoute
+    }
+    '/$workspace/flows/': {
+      id: '/$workspace/flows/'
+      path: '/flows'
+      fullPath: '/$workspace/flows/'
+      preLoaderRoute: typeof WorkspaceFlowsIndexRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/$workspace/flows/new': {
+      id: '/$workspace/flows/new'
+      path: '/flows/new'
+      fullPath: '/$workspace/flows/new'
+      preLoaderRoute: typeof WorkspaceFlowsNewRouteImport
+      parentRoute: typeof WorkspaceRoute
     }
     '/$workspace/projects/': {
       id: '/$workspace/projects/'
@@ -1162,6 +1226,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrackSourceConnectedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$workspace/flows/$flowId/': {
+      id: '/$workspace/flows/$flowId/'
+      path: '/flows/$flowId'
+      fullPath: '/$workspace/flows/$flowId/'
+      preLoaderRoute: typeof WorkspaceFlowsFlowIdIndexRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
     '/$workspace/wiki/$repositoryId/{-$page}': {
       id: '/$workspace/wiki/$repositoryId/{-$page}'
       path: '/wiki/$repositoryId/{-$page}'
@@ -1175,6 +1246,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/triggers/$workspaceId/$triggerId'
       preLoaderRoute: typeof ApiTriggersWorkspaceIdTriggerIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/$workspace/flows/$flowId/runs/$runId': {
+      id: '/$workspace/flows/$flowId/runs/$runId'
+      path: '/flows/$flowId/runs/$runId'
+      fullPath: '/$workspace/flows/$flowId/runs/$runId'
+      preLoaderRoute: typeof WorkspaceFlowsFlowIdRunsRunIdRouteImport
+      parentRoute: typeof WorkspaceRoute
     }
     '/api/gitlab/webhooks/$workspaceId/$connectionId': {
       id: '/api/gitlab/webhooks/$workspaceId/$connectionId'
@@ -1238,12 +1316,14 @@ interface WorkspaceRouteChildren {
   WorkspaceIndexRoute: typeof WorkspaceIndexRoute
   WorkspaceAgentsAgentIdRoute: typeof WorkspaceAgentsAgentIdRoute
   WorkspaceAssetsAssetIdRoute: typeof WorkspaceAssetsAssetIdRoute
+  WorkspaceFlowsNewRoute: typeof WorkspaceFlowsNewRoute
   WorkspaceProjectsProjectIdRoute: typeof WorkspaceProjectsProjectIdRoute
   WorkspaceRepositoriesRepositoryIdRoute: typeof WorkspaceRepositoriesRepositoryIdRoute
   WorkspaceRunsRunIdRoute: typeof WorkspaceRunsRunIdRoute
   WorkspaceSetupsSetupIdRoute: typeof WorkspaceSetupsSetupIdRoute
   WorkspaceTeamsTeamIdRoute: typeof WorkspaceTeamsTeamIdRoute
   WorkspaceAgentsIndexRoute: typeof WorkspaceAgentsIndexRoute
+  WorkspaceFlowsIndexRoute: typeof WorkspaceFlowsIndexRoute
   WorkspaceProjectsIndexRoute: typeof WorkspaceProjectsIndexRoute
   WorkspaceRepositoriesIndexRoute: typeof WorkspaceRepositoriesIndexRoute
   WorkspaceRunsIndexRoute: typeof WorkspaceRunsIndexRoute
@@ -1251,6 +1331,8 @@ interface WorkspaceRouteChildren {
   WorkspaceTeamsIndexRoute: typeof WorkspaceTeamsIndexRoute
   WorkspaceWikiIndexRoute: typeof WorkspaceWikiIndexRoute
   WorkspaceWikiRepositoryIdChar123PageChar125Route: typeof WorkspaceWikiRepositoryIdChar123PageChar125Route
+  WorkspaceFlowsFlowIdIndexRoute: typeof WorkspaceFlowsFlowIdIndexRoute
+  WorkspaceFlowsFlowIdRunsRunIdRoute: typeof WorkspaceFlowsFlowIdRunsRunIdRoute
 }
 
 const WorkspaceRouteChildren: WorkspaceRouteChildren = {
@@ -1264,6 +1346,7 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceIndexRoute: WorkspaceIndexRoute,
   WorkspaceAgentsAgentIdRoute: WorkspaceAgentsAgentIdRoute,
   WorkspaceAssetsAssetIdRoute: WorkspaceAssetsAssetIdRoute,
+  WorkspaceFlowsNewRoute: WorkspaceFlowsNewRoute,
   WorkspaceProjectsProjectIdRoute: WorkspaceProjectsProjectIdRoute,
   WorkspaceRepositoriesRepositoryIdRoute:
     WorkspaceRepositoriesRepositoryIdRoute,
@@ -1271,6 +1354,7 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceSetupsSetupIdRoute: WorkspaceSetupsSetupIdRoute,
   WorkspaceTeamsTeamIdRoute: WorkspaceTeamsTeamIdRoute,
   WorkspaceAgentsIndexRoute: WorkspaceAgentsIndexRoute,
+  WorkspaceFlowsIndexRoute: WorkspaceFlowsIndexRoute,
   WorkspaceProjectsIndexRoute: WorkspaceProjectsIndexRoute,
   WorkspaceRepositoriesIndexRoute: WorkspaceRepositoriesIndexRoute,
   WorkspaceRunsIndexRoute: WorkspaceRunsIndexRoute,
@@ -1279,6 +1363,8 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceWikiIndexRoute: WorkspaceWikiIndexRoute,
   WorkspaceWikiRepositoryIdChar123PageChar125Route:
     WorkspaceWikiRepositoryIdChar123PageChar125Route,
+  WorkspaceFlowsFlowIdIndexRoute: WorkspaceFlowsFlowIdIndexRoute,
+  WorkspaceFlowsFlowIdRunsRunIdRoute: WorkspaceFlowsFlowIdRunsRunIdRoute,
 }
 
 const WorkspaceRouteWithChildren = WorkspaceRoute._addFileChildren(

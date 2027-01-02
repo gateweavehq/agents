@@ -44,7 +44,11 @@ async function publicUrl(written: string, network: Network): Promise<URL> {
 	}
 	const refused = new FlowRequestRefused(`${url.hostname} is not a public address`);
 	if (!isPublicRoutableHost(url.hostname)) throw refused;
-	const addresses = await network.resolve(url.hostname.replace(/^\[|\]$/g, ""));
+	const addresses = await network.resolve(url.hostname.replace(/^\[|\]$/g, "")).catch((error) => {
+		// The lookup's own words name a system call. Asking again can still find it.
+		console.error("flows: a host could not be looked up", error);
+		throw new Error(`No server was found at ${url.hostname}`);
+	});
 	if (addresses.length === 0 || !addresses.every((each) => isPublicRoutableHost(each))) {
 		throw refused;
 	}

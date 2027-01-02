@@ -48,11 +48,11 @@ import {
 } from "#/lib/triggers";
 import { cn } from "#/lib/utils";
 
-function message(error: unknown) {
+export function message(error: unknown) {
 	return error instanceof Error ? error.message : "Something went wrong";
 }
 
-async function copy(text: string, what: string) {
+export async function copy(text: string, what: string) {
 	try {
 		await navigator.clipboard.writeText(text);
 		toast.success(`${what} copied`);
@@ -599,13 +599,15 @@ const FIRST_SCHEDULE = "0 9 * * 1-5";
 let zones: string[] | undefined;
 
 /** The time zones this browser knows, for the time zone field to suggest. */
-function timeZones(): string[] {
+export function timeZones(): string[] {
 	zones ??= ["UTC", ...Intl.supportedValuesOf("timeZone").filter((zone) => zone !== "UTC")];
 	return zones;
 }
 
 /** The schedule's next few runs, or why it cannot be one. */
-function schedulePreview(schedule: TriggerSchedule): { problem: string } | { runs: number[] } {
+export function schedulePreview(
+	schedule: TriggerSchedule,
+): { problem: string } | { runs: number[] } {
 	const problem = scheduleProblem(schedule);
 	if (problem) return { problem };
 	const runs: number[] = [];
@@ -987,7 +989,7 @@ function SecretShownDialog({
 	);
 }
 
-function CopyField({ id, label, value }: { id: string; label: string; value: string }) {
+export function CopyField({ id, label, value }: { id: string; label: string; value: string }) {
 	return (
 		<div className="space-y-2">
 			<Label htmlFor={id}>{label}</Label>

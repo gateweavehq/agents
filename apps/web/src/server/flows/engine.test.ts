@@ -132,7 +132,8 @@ describe("a flow's walk", () => {
 		await walkFlow("run-1", durable().step, held, net.network);
 		expect(net.calls).toEqual([]);
 		expect(ended.at(-1)).toEqual(["run", "stopped"]);
-		expect(asked[0]).toContain("https://api.example.com/items/a/../b");
+		// As it will be sent: what came from outside cannot leave its place in the address.
+		expect(asked[0]).toContain("https://api.example.com/items/a%2F..%2Fb");
 		expect(asked[0]).not.toContain(SECRET);
 	});
 });
@@ -381,4 +382,18 @@ describe("a flow's request", () => {
 		const answer = await sendFlowRequest(get("https://a.example.com/"), net.network);
 		expect(answer.body).toHaveLength(64 * 1024);
 	});
+});
+
+it("says in words for a person that a request's server was not found", async () => {
+	const { network: known } = network(() => new Response("ok"));
+	const resolve = () => Promise.reject(new Error("queryA ENOTFOUND gone.example.com"));
+	const request = {
+		method: "GET" as const,
+		url: "https://gone.example.com/a",
+		headers: [],
+		timeoutSeconds: 5,
+	};
+	await expect(sendFlowRequest(request, { ...known, resolve })).rejects.toThrow(
+		"No server was found at gone.example.com",
+	);
 });

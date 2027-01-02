@@ -8,8 +8,10 @@ import {
 	type Flow,
 	type FlowApproval,
 	type FlowDefinition,
+	type FlowEntry,
 	type FlowRun,
 	type FlowRunDetail,
+	type FlowStarts,
 	type FlowSummary,
 	flowDecision,
 	flowSave,
@@ -45,6 +47,24 @@ function summaryOf({ webhookSealed: _, nextRunAt: __, ...flow }: typeof flows.$i
 
 export function listFlows(db: Db): FlowSummary[] {
 	return db.select().from(flows).orderBy(asc(flows.name), asc(flows.id)).all().map(summaryOf);
+}
+
+/** Every flow with its latest run, for the list. */
+export function listFlowEntries(db: Db): FlowEntry[] {
+	return listFlows(db).map((flow) => ({
+		...flow,
+		lastRun: listFlowRuns(db, flow.id, 1)[0] ?? null,
+	}));
+}
+
+/** What starts a flow, without its secret; null when there is no such flow. */
+export function flowStarts(db: Db, flowId: string): FlowStarts | null {
+	const row = db
+		.select({ nextRunAt: flows.nextRunAt, sealed: flows.webhookSealed })
+		.from(flows)
+		.where(eq(flows.id, flowId))
+		.get();
+	return row ? { nextRunAt: row.nextRunAt, hasSecret: row.sealed !== null } : null;
 }
 
 function versionOf(db: Db, flowId: string, version: number): FlowDefinition {
@@ -211,13 +231,17 @@ export function getFlowRun(db: Db, runId: string): FlowRunDetail | null {
 }
 
 /** The flow's latest runs, the newest first. */
-export function listFlowRuns(db: Db, flowId: string): FlowRun[] {
+export function listFlowRuns(
+	db: Db,
+	flowId: string,
+	most: number = FLOW_LIMITS.shownRuns,
+): FlowRun[] {
 	return db
 		.select(runColumns)
 		.from(flowRuns)
 		.where(eq(flowRuns.flowId, flowId))
 		.orderBy(desc(flowRuns.startedAt), desc(flowRuns.id))
-		.limit(FLOW_LIMITS.shownRuns)
+		.limit(most)
 		.all();
 }
 
@@ -292,11 +316,14 @@ export function beginFlowStep(db: Db, runId: string, stepId: string, now: number
 	if (!isOpen(db, runId)) return false;
 	const step = db.select().from(flowSteps).where(stepAt(runId, stepId)).get();
 	if (!step) return false;
+	const kind = getFlowRun(db, runId)?.definition.steps.find((each) => each.id === stepId)?.kind;
+	// Nothing is done during a wait, which can take days, so people are told that it waits.
+	const state = kind === "wait" ? "waiting" : "running";
 	db.update(flowSteps)
-		.set({ state: "running", startedAt: step.startedAt ?? now })
+		.set({ state, startedAt: step.startedAt ?? now })
 		.where(and(stepAt(runId, stepId), inArray(flowSteps.state, ["pending", "running", "waiting"])))
 		.run();
-	db.update(flowRuns).set({ state: "running" }).where(eq(flowRuns.id, runId)).run();
+	db.update(flowRuns).set({ state }).where(eq(flowRuns.id, runId)).run();
 	return true;
 }
 
