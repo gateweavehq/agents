@@ -4,15 +4,13 @@ import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, test } from "./fixtures";
 import { createWorkspace, signUp, unique, waitForHydration } from "./helpers";
+import { STATE } from "./servers.ts";
 
 // The external consent pages in a real browser: choosing a workspace and allowing access both
 // carry the exact signed OAuth query, even when the address bar also carries unsigned analytics.
 
 function openStateDb() {
-	const directory = resolve(
-		import.meta.dirname,
-		"../.wrangler/e2e-state/v3/d1/miniflare-D1DatabaseObject",
-	);
+	const directory = resolve(STATE, "v3/d1/miniflare-D1DatabaseObject");
 	const file = readdirSync(directory).find((name) => name.endsWith(".sqlite"));
 	if (!file) throw new Error("No local D1 database found");
 	return new DatabaseSync(join(directory, file));

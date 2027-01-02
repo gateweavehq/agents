@@ -90,16 +90,18 @@ shared packages only when a third product needs them (see "Decisions" in `docs/s
   repositories `files` to test scans; it serves their branches, trees and blobs. Tests that use
   model keys pass a `FakeModels` (`test/fake-models.ts`), which lists models for the keys it
   knows and streams Anthropic's answers for chat.
-- `apps/web/e2e` has browser tests: Playwright drives Chromium against the production build
-  (`vite preview`, port 4722, its own empty local database). They cover what the other suites
-  cannot: a page a policy breaks (`e2e/fixtures.ts` fails a test on any refusal) and what someone
+- `apps/web/e2e` has browser tests: Playwright drives Chromium against the production build.
+  They cover what the other suites cannot: a page a policy breaks (`e2e/fixtures.ts` fails a test on any refusal) and what someone
   sees when a socket closes. `bun run test:e2e` builds and runs them; the first time, run
   `bun run --cwd apps/web playwright install chromium`. They are not part of
   `bun run verify`; CI runs them as the `e2e` job. Every test signs up its own user and workspace.
   A browser run cannot reach `FakeModels`, so a test's agent has a made-up Anthropic key and a turn
   ends in Anthropic's refusal, or in a failed request without a network. What someone wrote is
   stored by then, and that is what these tests read. To run them in two checkouts at once, give
-  each its own port with `AGENTS_E2E_PORT`.
+  each its own port with `AGENTS_E2E_PORT`. Every worker has a server and an empty local database
+  of its own, on ports 4722, 4822 and so on (`e2e/own-servers.ts`), as many as the machine has
+  cores and memory for, at most eight; `AGENTS_E2E_WORKERS` sets another number, and `--workers`
+  can only lower it.
 - `apps/web/smoke` holds the smoke tests, for a live deployment rather than a local build:
   `AGENTS_SMOKE_URL=https://agents.example.com bun run test:smoke`. They load the sign-in page, and
   check that accounts are looked up and that the chat gateway and `/mcp` turn away strangers. On
