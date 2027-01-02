@@ -64,10 +64,13 @@ describe("a flow's definition", () => {
 	});
 
 	it("takes a credential header only as a sealed secret's name", () => {
-		const header = (value: unknown) =>
-			accepts(flow(http({ headers: [{ name: "Authorization", value }] })));
-		expect(header({ secret: { envSetId: "set", name: "API_KEY" } })).toBe(true);
-		expect(header("Bearer abc")).toBe(false);
+		const header = (name: string, value: unknown) =>
+			accepts(flow(http({ headers: [{ name, value }] })));
+		for (const name of ["Authorization", "X-Auth", "Auth", "X-Auth-User", "X-Session"]) {
+			expect(header(name, { secret: { envSetId: "set", name: "API_KEY" } }), name).toBe(true);
+			expect(header(name, "abc"), name).toBe(false);
+		}
+		expect(header("X-Author", "abc")).toBe(true);
 	});
 });
 

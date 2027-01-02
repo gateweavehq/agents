@@ -80,7 +80,8 @@ const PATH = /^(input(\.[A-Za-z0-9_-]+)*|steps\.[a-z][a-z0-9_]{0,39}(\.[A-Za-z0-
 /** The spaces inside are cut off afterwards: a pattern for them takes minutes on a long run of spaces. */
 const PLACEHOLDER = /\{\{([^{}]*)\}\}/g;
 /** Header names whose value is a credential, so it may only be a sealed secret. */
-const CREDENTIAL_HEADER = /authorization|cookie|key|token|secret|password|signature|credential/i;
+const CREDENTIAL_HEADER =
+	/authorization|(?:^|[-_])auth(?:[-_]|$)|cookie|session|key|token|secret|password|signature|credential/i;
 
 const written = (max: number) => pipe(string(), minLength(1), maxLength(max));
 const text = written(FLOW_LIMITS.text);

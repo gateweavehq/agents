@@ -47,6 +47,13 @@ describe("flows", () => {
 		expect(await stub.listFlowRuns(flow.id)).toEqual([]);
 	});
 
+	it("make a workspace one in use, so no export is imported into it", async () => {
+		const stub = registry();
+		expect(await stub.emptyForImport()).toBe(true);
+		await made(stub);
+		expect(await stub.emptyForImport()).toBe(false);
+	});
+
 	it("record a run with its steps pending, and keep the version it began with", async () => {
 		const stub = registry();
 		const flow = await switchedOn(stub);
