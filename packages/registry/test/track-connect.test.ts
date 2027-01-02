@@ -177,11 +177,20 @@ describe("Track setups with what Track made", () => {
 	});
 
 	it("keeps making its own id and secret when none is given", async () => {
-		const stub = registry();
-		const repositoryId = await withRepository(stub);
-		const made = await stub.setUpTrackWork(plan(repositoryId), ADA, "Ada");
-		if ("status" in made) throw new Error(made.message);
-		expect(made.trigger.id).not.toBe("");
+		const own = async () => {
+			const stub = registry();
+			const made = await stub.setUpTrackWork(plan(await withRepository(stub)), ADA, "Ada");
+			if ("status" in made) throw new Error(made.message);
+			return made.trigger;
+		};
+		const [one, other] = [await own(), await own()];
+		for (const trigger of [one, other]) {
+			expect(trigger.id).toMatch(/^[0-9a-f-]{36}$/);
+			expect(trigger.secretStart).toMatch(/^whsec_.{4}$/);
+		}
+		// Made anew for each setup, never a value they share.
+		expect(other.id).not.toBe(one.id);
+		expect(other.secretStart).not.toBe(one.secretStart);
 	});
 
 	it("refuses a secret that is not a webhook secret, making nothing", async () => {

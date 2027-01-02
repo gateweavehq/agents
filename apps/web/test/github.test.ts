@@ -2437,17 +2437,8 @@ describe("GitHub webhooks", () => {
 		github.pulls.set("noether/retrying", [pull]);
 		github.missingPullUpdateOnce.add("noether/retrying:1");
 		const registry = await agents.registry(workspaceId);
-		const keyCount = async () => {
-			const token = crypto.randomUUID();
-			const frozen = (await registry.moveOut(token, "eu")) as {
-				frozen: true;
-				manifest: { keys: number };
-			};
-			await registry.moveThaw(token);
-			return frozen.manifest.keys;
-		};
-		const before = await keyCount();
-		const reads = github.pullReads.filter((key) => key === "noether/retrying:1").length;
+		const reads = () => github.pullReads.filter((key) => key === "noether/retrying:1").length;
+		const before = reads();
 
 		// The first provider answer has no `updated_at`, so the signed close cannot be ordered.
 		// It is not lost: the scoped registry retry reads the provider again and arms retention.
@@ -2461,15 +2452,22 @@ describe("GitHub webhooks", () => {
 				})
 			).status,
 		).toBe(202);
+		// This finds no retention until the close is ordered. Freezing the registry to look at its keys
+		// would stop the retry it waits for.
 		await vi.waitFor(
 			async () => {
-				expect(await keyCount()).toBe(before + 3);
+				expect(await registry.testExpirePullRequestEvidenceRetention("57", 1)).toBe(true);
 			},
 			{ timeout: 5_000 },
 		);
-		expect(github.pullReads.filter((key) => key === "noether/retrying:1").length).toBeGreaterThan(
-			reads,
-		);
+		// The answer without an order, and the retry's. The write that arms retention ends the job.
+		expect(reads()).toBe(before + 2);
+		const token = crypto.randomUUID();
+		await registry.moveOut(token, "eu");
+		const { entries } = await registry.moveReadKeys(token, null);
+		await registry.moveThaw(token);
+		const jobs = entries.filter(([key]) => key.startsWith("pull-request-lifecycle-reconcile"));
+		expect(jobs).toEqual([]);
 	});
 
 	it("processes a terminal signed merge even when the provider cannot answer", async () => {

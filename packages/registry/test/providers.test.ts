@@ -640,6 +640,28 @@ describe("provider keys", () => {
 		]);
 	});
 
+	it("take no check of the key before, when it was replaced while the check ran", async () => {
+		const stub = registry();
+		await stub.saveProviderKey({ provider: "openai", key: "sk-proj-abcdefgh" }, "Ada");
+		await runInDurableObject(stub, async (instance: RegistryDO) => {
+			const { fetcher, requests } = provider({
+				"https://api.openai.com/v1/models": { data: [{ id: "gpt-a" }] },
+			});
+			vi.spyOn(globalThis, "fetch").mockImplementation(async (...args) => {
+				await instance.saveProviderKey({ provider: "openai", key: "sk-proj-ijklmnop" }, "Grace");
+				return fetcher(...args);
+			});
+			expect(await instance.checkProviderKey("openai")).toMatchObject({
+				hint: "mnop",
+				check: null,
+			});
+			expect(requests[0]?.headers.get("authorization")).toBe("Bearer sk-proj-abcdefgh");
+		});
+		expect(await stub.listProviderKeys()).toEqual([
+			expect.objectContaining({ hint: "mnop", addedBy: "Grace", check: null }),
+		]);
+	});
+
 	it("refuse what is not a key or a provider", async () => {
 		const stub = registry();
 		await runInDurableObject(stub, async (instance: RegistryDO) => {

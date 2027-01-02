@@ -7,5 +7,7 @@ declare namespace Cloudflare {
 		 * charting usage across workspaces (docs/self-hosting.md). Nothing is written when unbound.
 		 */
 		USAGE?: AnalyticsEngineDataset;
+		/** Walks flow runs (`server/flows`); bound only where flows are tried. */
+		FLOW?: Workflow<import("./flows/workflow").FlowParams>;
 	}
 }

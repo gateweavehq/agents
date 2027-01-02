@@ -105,6 +105,8 @@ BETTER_AUTH_SECRET=
 # AGENTS_DEMO=
 # 1 lets owners and admins download their workspace as a file (docs/workspace-export.md).
 # AGENTS_WORKSPACE_EXPORT=
+# 1 turns on flows, which are not finished. Leave unset.
+# FLOWS=
 # The exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent
 # takes, with no trailing slash, such as https://mail.example.com.
 # AGENTS_MAIL_ORIGIN=

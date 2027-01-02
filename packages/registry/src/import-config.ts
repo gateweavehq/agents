@@ -15,6 +15,7 @@ const IN_USE = [
 	"pull_request_reviews",
 	"outside_tasks",
 	"wiki_pages",
+	"flows",
 ];
 
 /**

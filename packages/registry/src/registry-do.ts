@@ -1,5 +1,16 @@
 import { DurableObject } from "cloudflare:workers";
 import { GitHubError } from "@gateweave/agents-github";
+import type {
+	Flow,
+	FlowApproval,
+	FlowDecision,
+	FlowRun,
+	FlowRunDetail,
+	FlowSave,
+	FlowSecretRef,
+	FlowStart,
+	FlowSummary,
+} from "@gateweave/agents-model";
 import {
 	type Agent,
 	type AgentDefinitionInput,
@@ -185,6 +196,7 @@ import {
 	exportPage,
 	startExport,
 } from "./export";
+import type { FlowRefusal, FlowStepEnd } from "./flows";
 import {
 	dueConversations,
 	nextDestroyAt,
@@ -271,6 +283,7 @@ import { outsideTask, triggerDelivery } from "./registry-do-checks";
 import { RegistryEnvironment } from "./registry-environment";
 import { RegistryEvaluations } from "./registry-evaluations";
 import { RegistryEvidenceStatus } from "./registry-evidence-status";
+import { type FlowDelivery, type KeepFlowRun, RegistryFlows } from "./registry-flows";
 import { RegistryGitLab } from "./registry-gitlab";
 import { registryKey } from "./registry-keys";
 import { RegistryLibrary } from "./registry-library";
@@ -479,6 +492,7 @@ export const ALARM_STEPS = [
 	"reviews",
 	"check-receipts",
 	"trigger-deliveries",
+	"flows",
 	"check-continuations",
 	"scans",
 	"conversation-deletion",
@@ -536,6 +550,7 @@ export class RegistryDO extends DurableObject {
 	readonly #pullRequestReviews: RegistryPullRequestReviews;
 	readonly #checkContinuations: RegistryCheckContinuations;
 	readonly #evaluations: RegistryEvaluations;
+	readonly #flows: RegistryFlows;
 	readonly #runInspection: RegistryRunInspection;
 	readonly #triggerAdmin: RegistryTriggerAdmin;
 	readonly #scans: RegistryScans;
@@ -803,6 +818,28 @@ export class RegistryDO extends DurableObject {
 			write: (fn) => this.#write(fn),
 			withExpiredRuns: (read) => this.#withExpiredRuns(read),
 			idleMinutes: () => this.#idleMinutes(),
+		});
+		this.#flows = new RegistryFlows({
+			db: this.#db,
+			write: (fn) => this.#write(fn),
+			on: () => (this.env as { FLOWS?: string }).FLOWS === "1",
+			open: async (place, sealed) => {
+				const sealer = await this.#sealerOf();
+				if ("unavailable" in sealer) return null;
+				return this.#open(sealer, place, sealed).then(
+					({ plaintext }) => plaintext,
+					() => null,
+				);
+			},
+			seal: async (place, value) => {
+				const sealer = await this.#sealerOf();
+				if ("unavailable" in sealer) return { status: "refused", message: sealer.unavailable };
+				return { sealed: await sealer.seal(place, value) };
+			},
+			looked: {
+				get: () => this.ctx.storage.kv.get<number>("flows-looked"),
+				put: (at) => this.ctx.storage.kv.put("flows-looked", at),
+			},
 		});
 		this.#triggerAdmin = new RegistryTriggerAdmin({
 			db: this.#db,
@@ -2259,6 +2296,108 @@ export class RegistryDO extends DurableObject {
 	// Triggers, which owners and admins manage. A secret goes in sealed and comes out once, when it
 	// is made; deliveries come through the app's gateway, which knows nothing of who sent them.
 
+	// Flows (`./flows.ts`): definitions and the record of their runs. Closed unless `FLOWS` is "1".
+
+	listFlows(): FlowSummary[] {
+		return this.#flows.listFlows();
+	}
+
+	getFlow(flowId: string): Flow | null {
+		return this.#flows.getFlow(flowId);
+	}
+
+	async saveFlow(input: FlowSave, by: string): Promise<Flow | FlowRefusal> {
+		const saved = this.#flows.saveFlow(input, by);
+		await this.#scheduleAlarm();
+		return saved;
+	}
+
+	async setFlowEnabled(flowId: string, enabled: boolean): Promise<Flow | null> {
+		const flow = this.#flows.setFlowEnabled(flowId, enabled);
+		await this.#scheduleAlarm();
+		return flow;
+	}
+
+	async startFlowRun(flowId: string, input: FlowStart): Promise<FlowRunDetail | FlowRefusal> {
+		const run = this.#flows.startFlowRun(flowId, input);
+		await this.#scheduleAlarm();
+		return run;
+	}
+
+	setFlowWebhook(flowId: string): Promise<{ secret: string } | FlowRefusal> {
+		return this.#flows.setFlowWebhook(flowId);
+	}
+
+	async receiveFlowDelivery(
+		flowId: string,
+		headers: TriggerHeaders,
+		body: string | Uint8Array,
+	): Promise<FlowDelivery> {
+		if (this.workspaceIsDeleted()) return { status: "not_found" };
+		const delivery = await this.#flows.receiveFlowDelivery(flowId, headers, body);
+		await this.#scheduleAlarm();
+		return delivery;
+	}
+
+	/** An http server of the library as a flow's step reaches it, its headers filled in. */
+	flowServer(serverId: string): Promise<TurnMcpServer | null> {
+		return (this.env as { FLOWS?: string }).FLOWS === "1"
+			? this.#mcpServers.checkTarget(serverId)
+			: Promise.resolve(null);
+	}
+
+	/**
+	 * Makes sure a run has its Workflow instance, and says when that is gone. This package cannot
+	 * reach one: the app's `RegistryDO` does.
+	 */
+	protected keepFlowRun(..._run: Parameters<KeepFlowRun>): ReturnType<KeepFlowRun> {
+		return Promise.resolve("kept");
+	}
+
+	getFlowRun(runId: string): FlowRunDetail | null {
+		return this.#flows.getFlowRun(runId);
+	}
+
+	listFlowRuns(flowId: string): FlowRun[] {
+		return this.#flows.listFlowRuns(flowId);
+	}
+
+	beginFlowStep(runId: string, stepId: string): boolean {
+		return this.#flows.beginFlowStep(runId, stepId);
+	}
+
+	endFlowStep(runId: string, stepId: string, end: FlowStepEnd): void {
+		this.#flows.endFlowStep(runId, stepId, end);
+	}
+
+	endFlowRun(runId: string, state: "succeeded" | "failed" | "stopped"): void {
+		this.#flows.endFlowRun(runId, state);
+	}
+
+	requestFlowApproval(runId: string, stepId: string, action: string): FlowApproval | null {
+		return this.#flows.requestFlowApproval(runId, stepId, action);
+	}
+
+	getFlowApproval(runId: string, stepId: string): FlowApproval | null {
+		return this.#flows.getFlowApproval(runId, stepId);
+	}
+
+	decideFlowApproval(
+		runId: string,
+		stepId: string,
+		decision: FlowDecision,
+	): FlowApproval | FlowRefusal {
+		return this.#flows.decideFlowApproval(runId, stepId, decision);
+	}
+
+	closeFlowApproval(runId: string, stepId: string): FlowApproval | null {
+		return this.#flows.closeFlowApproval(runId, stepId);
+	}
+
+	flowSecret(ref: FlowSecretRef, origin: string): Promise<{ value: string } | FlowRefusal> {
+		return this.#flows.flowSecret(ref, origin);
+	}
+
 	/** The workspace's triggers with their latest deliveries; with `target`, one agent's or team's. */
 	listTriggers(target?: TriggerTarget): TriggerEntry[] {
 		return this.#triggerAdmin.listTriggers(target);
@@ -3582,6 +3721,7 @@ export class RegistryDO extends DurableObject {
 			this.#write(() => sweepTriggerDeliveries(this.#db, Date.now()));
 		});
 		await this.#step("check-continuations", () => this.#checkContinuations.run());
+		await this.#step("flows", () => this.#flows.runDue((run) => this.keepFlowRun(run)));
 		await this.#step("scans", async () => {
 			const due = dueScans(this.#db, Date.now(), SCANS_PER_ALARM);
 			const ran: ScanRun[] = [];
@@ -4008,6 +4148,7 @@ export class RegistryDO extends DurableObject {
 			next(() => nextCheckReceiptAt(this.#db), "check-continuations"),
 			next(() => nextCheckSweepAt(this.#db), "check-receipts"),
 			next(() => nextDeliverySweepAt(this.#db), "trigger-deliveries"),
+			next(() => this.#flows.nextAlarmAt(), "flows"),
 			next(() => nextRunExpiryAt(this.#db), "expired-runs"),
 			next(() => nextDestroyAt(this.#db), "conversation-deletion"),
 			next(() => nextTrackReportAt(this.#db), "track-reports"),
