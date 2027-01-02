@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, newBrowserContext, test } from "./fixtures";
 import { signUp, startWorkspace, unique, waitForHydration } from "./helpers";
+import { STATE } from "./servers.ts";
 
 // Changing a name and a password on the account page. What the server refuses, and why, is in
 // test/account-changes.test.ts; these show what people see of it.
@@ -138,10 +139,7 @@ test("someone signs out everywhere with no password, and a copy of their cookie 
 });
 
 function openStateDb() {
-	const directory = resolve(
-		import.meta.dirname,
-		"../.wrangler/e2e-state/v3/d1/miniflare-D1DatabaseObject",
-	);
+	const directory = resolve(STATE, "v3/d1/miniflare-D1DatabaseObject");
 	const file = readdirSync(directory).find((name) => name.endsWith(".sqlite"));
 	if (!file) throw new Error("No local D1 database found");
 	return new DatabaseSync(join(directory, file));
