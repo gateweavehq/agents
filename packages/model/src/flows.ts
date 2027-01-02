@@ -186,33 +186,42 @@ export const flowTrigger = discriminatedUnion("kind", [
 ]);
 export type FlowTrigger = v.InferOutput<typeof flowTrigger>;
 
-/** The paths a step reads: its condition's, and those in `{{…}}` in its texts. */
-function pathsOf(step: FlowStep): string[] {
-	const texts: string[] = [];
+/** The texts of a step that are filled in, by their field. */
+function textsOf(step: FlowStep): [field: string, text: string][] {
 	switch (step.kind) {
 		case "agent":
-			texts.push(step.prompt);
-			break;
+			return [["prompt", step.prompt]];
 		case "http":
-			texts.push(step.url, step.body ?? "");
-			for (const { value } of step.headers) if (typeof value === "string") texts.push(value);
-			break;
+			return [
+				["url", step.url],
+				["body", step.body ?? ""],
+				...step.headers.flatMap(({ value }): [string, string][] =>
+					typeof value === "string" ? [["headers", value]] : [],
+				),
+			];
 		case "approval":
-			texts.push(step.message);
-			break;
+			return [["message", step.message]];
 		case "create_issue":
-			texts.push(step.title, step.description);
-			break;
+			return [
+				["title", step.title],
+				["description", step.description],
+			];
 		case "update_issue":
-			texts.push(step.issue, step.comment ?? "");
-			break;
+			return [
+				["issue", step.issue],
+				["comment", step.comment ?? ""],
+			];
 		default:
-			break;
+			return [];
 	}
-	const named = texts.flatMap((each) =>
-		[...each.matchAll(PLACEHOLDER)].map((m) => (m[1] ?? "").trim()),
+}
+
+/** The paths a step reads, each with its field: its condition's, and those in `{{…}}` in its texts. */
+function pathsOf(step: FlowStep): { field: string; path: string }[] {
+	if (step.kind === "condition") return [{ field: "path", path: step.path }];
+	return textsOf(step).flatMap(([field, text]) =>
+		[...text.matchAll(PLACEHOLDER)].map((found) => ({ field, path: (found[1] ?? "").trim() })),
 	);
-	return step.kind === "condition" ? [step.path, ...named] : named;
 }
 
 function urlProblem(url: string): string | null {
@@ -231,11 +240,11 @@ function stepProblems(definition: { steps: FlowStep[] }) {
 		const problem = (message: string, field: string) =>
 			problems.push({ message, path: ["steps", index, field] });
 		if (earlier.has(step.id)) problem(`Two steps are called ${step.id}`, "id");
-		for (const read of pathsOf(step)) {
-			if (!PATH.test(read)) problem(`${read} is not a path such as steps.draft.text`, "kind");
+		for (const { field, path: read } of pathsOf(step)) {
+			if (!PATH.test(read)) problem(`${read} is not a path such as steps.draft.text`, field);
 			const named = /^steps\.([^.]+)/.exec(read)?.[1];
 			if (named !== undefined && !earlier.has(named)) {
-				problem(`${read} reads a step that has not run yet`, "kind");
+				problem(`${read} reads a step that has not run yet`, field);
 			}
 		}
 		if (step.kind === "http") {
@@ -357,6 +366,20 @@ export interface FlowSummary {
 	createdBy: string;
 	createdAt: number;
 	updatedAt: number;
+}
+
+/** A flow as the list shows it. */
+export interface FlowEntry extends FlowSummary {
+	/** Its latest run; null when it never ran. */
+	lastRun: FlowRun | null;
+}
+
+/** What starts a flow, beside its definition. */
+export interface FlowStarts {
+	/** When a flow that is on and scheduled starts next. */
+	nextRunAt: number | null;
+	/** Whether its webhook has a secret, without which it takes no delivery. */
+	hasSecret: boolean;
 }
 
 export interface Flow extends FlowSummary {

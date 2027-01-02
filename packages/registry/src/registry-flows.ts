@@ -2,11 +2,13 @@ import type {
 	Flow,
 	FlowApproval,
 	FlowDecision,
+	FlowEntry,
 	FlowRun,
 	FlowRunDetail,
 	FlowSave,
 	FlowSecretRef,
 	FlowStart,
+	FlowStarts,
 	FlowSummary,
 	TriggerHeaders,
 } from "@gateweave/agents-model";
@@ -23,11 +25,13 @@ import {
 	type FlowRefusal,
 	type FlowStepEnd,
 	flowSecretFor,
+	flowStarts,
 	flowWebhook,
 	getFlow,
 	getFlowApproval,
 	getFlowRun,
 	hasOpenFlowRuns,
+	listFlowEntries,
 	listFlowRuns,
 	listFlows,
 	nextFlowScheduleAt,
@@ -108,6 +112,14 @@ export class RegistryFlows {
 
 	listFlows(): FlowSummary[] {
 		return this.#on() ? listFlows(this.#db) : [];
+	}
+
+	listFlowEntries(): FlowEntry[] {
+		return this.#on() ? listFlowEntries(this.#db) : [];
+	}
+
+	flowStarts(flowId: string): FlowStarts | null {
+		return this.#on() ? flowStarts(this.#db, zodParse(rowId, flowId)) : null;
 	}
 
 	getFlow(flowId: string): Flow | null {

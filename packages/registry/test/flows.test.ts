@@ -37,6 +37,46 @@ async function started(stub: Stub, flowId: string, key?: string) {
 }
 
 describe("flows", () => {
+	it("are listed with their latest run, and say what starts them without the secret", async () => {
+		const stub = registry();
+		const flow = await switchedOn(stub);
+		expect(await stub.listFlowEntries()).toMatchObject([{ id: flow.id, lastRun: null }]);
+		expect(await stub.flowStarts(flow.id)).toEqual({ nextRunAt: null, hasSecret: false });
+		await started(stub, flow.id);
+		const last = await started(stub, flow.id);
+		await stub.endFlowRun(last.id, "failed");
+		expect(await stub.listFlowEntries()).toMatchObject([
+			{ lastRun: { id: last.id, state: "failed" } },
+		]);
+		expect(await stub.flowStarts(crypto.randomUUID())).toBeNull();
+		const hooked = await stub.saveFlow(
+			{ definition: { ...definition(), trigger: { kind: "webhook" } } },
+			ADA,
+		);
+		if ("status" in hooked) throw new Error(hooked.message);
+		await stub.setFlowWebhook(hooked.id);
+		expect(await stub.flowStarts(hooked.id)).toEqual({ nextRunAt: null, hasSecret: true });
+	});
+
+	it("say that a run waits while it is in a wait, and runs again after it", async () => {
+		const stub = registry();
+		const steps: FlowDefinitionInput["steps"] = [
+			{ id: "pause", kind: "wait", seconds: 60 },
+			...definition("Draft").steps,
+		];
+		const flow = await stub.saveFlow({ definition: { ...definition(), steps } }, ADA);
+		if ("status" in flow) throw new Error(flow.message);
+		await stub.setFlowEnabled(flow.id, true);
+		const run = await started(stub, flow.id);
+		await stub.beginFlowStep(run.id, "pause");
+		const waits = await stub.getFlowRun(run.id);
+		expect([waits?.state, waits?.steps[0]?.state]).toEqual(["waiting", "waiting"]);
+		await stub.endFlowStep(run.id, "pause", { state: "succeeded", result: "{}" });
+		await stub.beginFlowStep(run.id, "draft");
+		const goes = await stub.getFlowRun(run.id);
+		expect([goes?.state, goes?.steps[0]?.state]).toEqual(["running", "succeeded"]);
+	});
+
 	it("are off when new, and start nothing while off", async () => {
 		const stub = registry();
 		const flow = await made(stub);
