@@ -77,7 +77,8 @@ export type FlowStepState = (typeof FLOW_STEP_STATES)[number];
 const STEP_ID = /^[a-z][a-z0-9_]{0,39}$/;
 /** `input`, `input.a.b`, or `steps.<id>.a.b`. */
 const PATH = /^(input(\.[A-Za-z0-9_-]+)*|steps\.[a-z][a-z0-9_]{0,39}(\.[A-Za-z0-9_-]+)+)$/;
-const PLACEHOLDER = /\{\{\s*([^{}]*?)\s*\}\}/g;
+/** The spaces inside are cut off afterwards: a pattern for them takes minutes on a long run of spaces. */
+const PLACEHOLDER = /\{\{([^{}]*)\}\}/g;
 /** Header names whose value is a credential, so it may only be a sealed secret. */
 const CREDENTIAL_HEADER = /authorization|cookie|key|token|secret|password|signature|credential/i;
 
@@ -197,7 +198,9 @@ function pathsOf(step: FlowStep): string[] {
 		default:
 			break;
 	}
-	const named = texts.flatMap((each) => [...each.matchAll(PLACEHOLDER)].map((m) => m[1] ?? ""));
+	const named = texts.flatMap((each) =>
+		[...each.matchAll(PLACEHOLDER)].map((m) => (m[1] ?? "").trim()),
+	);
 	return step.kind === "condition" ? [step.path, ...named] : named;
 }
 
@@ -285,7 +288,7 @@ function asText(value: unknown): string {
  * as it is, since what a run reads is data.
  */
 export function fillFlowText(template: string, context: FlowContext): string {
-	return template.replace(PLACEHOLDER, (_, at: string) => asText(readFlowPath(context, at)));
+	return template.replace(PLACEHOLDER, (_, at: string) => asText(readFlowPath(context, at.trim())));
 }
 
 export function flowConditionHolds(

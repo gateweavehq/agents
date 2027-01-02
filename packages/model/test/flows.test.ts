@@ -90,6 +90,14 @@ describe("reading what came before", () => {
 		);
 	});
 
+	it("reads a path with spaces around it, and a long run of spaces at once", () => {
+		expect(fillFlowText("{{  steps.a.n\t}}", context)).toBe("2");
+		const open = `{{${" ".repeat(FLOW_LIMITS.text - 2)}`;
+		const started = performance.now();
+		expect(fillFlowText(open, context)).toBe(open);
+		expect(performance.now() - started).toBeLessThan(1000);
+	});
+
 	it("goes on only when a condition holds", () => {
 		const holds = (test: "equals" | "not_equals" | "contains" | "exists", value?: string) =>
 			flowConditionHolds(
