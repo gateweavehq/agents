@@ -16,7 +16,7 @@
 		"deploy": "bun run --cwd apps/web deploy",
 		"wrangler": "bun run --cwd apps/web wrangler --cwd ../..",
 		"typecheck": "bun run --workspaces --if-present typecheck",
-		"test": "bun run --workspaces --if-present test && node --test scripts/update-copy.test.mjs scripts/claim.test.mjs scripts/check-dependency-audit.test.mjs scripts/dependabot-policy.test.mjs scripts/install-policy.test.mjs scripts/repair-lock.test.mjs scripts/repo-policy.test.mjs scripts/shared-parts.test.mjs scripts/doctor.test.mjs scripts/every-test-runs.test.mjs",
+		"test": "bun run --parallel --no-exit-on-error --workspaces --if-present test && node --test scripts/update-copy.test.mjs scripts/claim.test.mjs scripts/check-dependency-audit.test.mjs scripts/dependabot-policy.test.mjs scripts/install-policy.test.mjs scripts/repair-lock.test.mjs scripts/repo-policy.test.mjs scripts/shared-parts.test.mjs scripts/doctor.test.mjs scripts/every-test-runs.test.mjs",
 		"audit:dependencies": "node scripts/check-dependency-audit.mjs",
 		"test:e2e": "bun run --cwd apps/web test:e2e",
 		"test:smoke": "bun run --cwd apps/web test:smoke",
