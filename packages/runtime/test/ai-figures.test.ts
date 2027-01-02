@@ -67,6 +67,7 @@ it("does no work unless both the project token and an HTTPS origin are set", () 
 	for (const env of [
 		{},
 		{ ...settings, POSTHOG_AI_PROJECT_TOKEN: " " },
+		{ ...settings, POSTHOG_DISABLED: "1" },
 		...[
 			"",
 			"bad",

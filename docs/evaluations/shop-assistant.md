@@ -67,6 +67,10 @@ Running without flags sends up to 30 paid chat completions, one per question, an
 a table of scores locally. Exit codes are 0 for a preview or a perfect run, 1 for failed
 checks and 2 for an error. A refused request stops the run immediately without retrying.
 
+Set `POSTHOG_DISABLED=1` in the shell to prevent publication even with credentials set.
+A live `--posthog` run then stops before making any request. Offline previews still work.
+Without `--posthog`, scoring uses the configured model endpoint and keeps the scores local.
+
 To also send the invented questions **and model answers** to PostHog, set
 `POSTHOG_AI_HOST` (the HTTPS ingestion host) and `POSTHOG_AI_PROJECT_TOKEN`, then run
 

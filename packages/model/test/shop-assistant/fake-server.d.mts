@@ -1,6 +1,7 @@
 export function run(
 	args: string[],
 	refuse?: number | string,
+	disabled?: boolean,
 ): Promise<{
 	calls: {
 		path: string;

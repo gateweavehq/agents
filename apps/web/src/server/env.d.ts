@@ -182,6 +182,8 @@ declare namespace Cloudflare {
 		 * sign-up. The demo Wrangler environment sets it; leave it unset everywhere else.
 		 */
 		AGENTS_DEMO?: string;
+		/** Set to "1" to stop PostHog exports without removing the credentials. */
+		POSTHOG_DISABLED?: string;
 		/** `1` turns flows on. Never set in production. */
 		FLOWS?: string;
 		/**

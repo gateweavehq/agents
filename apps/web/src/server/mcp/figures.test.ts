@@ -1,7 +1,9 @@
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { createMcpHandler } from "@modelcontextprotocol/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { figuresFor } from "./figures";
 import { connect } from "./test-client";
-import type { AgentsAccess } from "./tools";
+import { type AgentsAccess, createAgentsServer } from "./tools";
 
 const settings = {
 	POSTHOG_AI_PROJECT_TOKEN: "project-token",
@@ -151,6 +153,207 @@ it("returns the answer before sending and drops a failed request without retryin
 		expect(send).not.toHaveBeenCalled();
 		await Promise.all(pending);
 		expect(send).toHaveBeenCalledTimes(1);
+	} finally {
+		await client.close();
+	}
+});
+
+it("keeps all tools usable with no schema changes or requests when PostHog is disabled", async () => {
+	const send = vi.fn();
+	vi.stubGlobal("fetch", send);
+	const wait = vi.fn();
+	const figures = figuresFor({ ...settings, POSTHOG_DISABLED: "1" }, wait);
+	expect(figures).toBeUndefined();
+	const client = await connect(access, true, null, false, figures);
+	try {
+		const { tools } = await client.listTools();
+		expect(tools.length).toBeGreaterThan(0);
+		for (const { inputSchema } of tools)
+			expect(inputSchema.properties).not.toHaveProperty("llm_model");
+		const result = await client.callTool({ name: "list_workspaces", arguments: {} });
+		expect(result.isError).not.toBe(true);
+
+		expect(wait).not.toHaveBeenCalled();
+		expect(send).not.toHaveBeenCalled();
+	} finally {
+		await client.close();
+	}
+});
+
+it("keeps a cached model argument out of tasks when PostHog is turned off between requests", async () => {
+	const pending: Promise<void>[] = [];
+	const wait = (task: Promise<void>) => pending.push(task);
+	const send = vi.fn(async (_url: URL, _init: RequestInit) => new Response(null));
+	vi.stubGlobal("fetch", send);
+	const startTask = vi.fn(async () => ({ status: "started" as const, runId: "private-run" }));
+	let figures = figuresFor(settings, wait);
+	const handler = createMcpHandler(() =>
+		createAgentsServer({ ...access, startTask }, true, null, [], false, figures),
+	);
+	const client = new Client({ name: "test", version: "1.0.0" });
+	await client.connect(
+		new StreamableHTTPClientTransport(new URL("https://agents.example.com/mcp"), {
+			fetch: (url, init) => handler.fetch(new Request(url, init)),
+		}),
+	);
+	try {
+		const name = "run_agent";
+		const listed = (await client.listTools()).tools.find((tool) => tool.name === name);
+		expect(listed?.inputSchema.properties).toHaveProperty("llm_model");
+		const input = {
+			workspace: "private-workspace",
+			agent: "private-agent",
+			task: "private-task",
+			requestId: "private-id",
+		};
+		const cached = { llm_model: "gpt-5.4" };
+		figures = figuresFor({ ...settings, POSTHOG_DISABLED: "1" }, wait);
+		const result = await client.callTool({ name, arguments: { ...input, ...cached } });
+		expect(result.structuredContent).toEqual({ status: "started", runId: "private-run" });
+		const invalid = await client.callTool({ name, arguments: { ...input, ...cached, task: " " } });
+		expect(invalid.isError).toBe(true);
+		expect(startTask.mock.calls).toStrictEqual([[input]]);
+		const list = await client.callTool({ name: "list_workspaces", arguments: cached });
+		expect(list.structuredContent).toEqual({ workspaces: await access.workspaces() });
+		for (const { inputSchema } of (await client.listTools()).tools)
+			expect(inputSchema.properties).not.toHaveProperty("llm_model");
+		expect(pending).toHaveLength(0);
+		expect(send).not.toHaveBeenCalled();
+
+		figures = figuresFor(settings, wait);
+		await client.callTool({ name: "list_workspaces", arguments: cached });
+		await Promise.all(pending);
+		expect(send).toHaveBeenCalledTimes(1);
+		expect(JSON.parse(String(send.mock.calls[0]?.[1].body)).batch).toMatchObject([
+			{
+				properties: {
+					$mcp_tool_name: "list_workspaces",
+					$mcp_llm_model: cached.llm_model,
+					$mcp_llm_model_source: "self_reported",
+				},
+			},
+		]);
+	} finally {
+		await client.close();
+	}
+});
+
+it("lists an optional model argument only when opted in and keeps tool requirements intact", async () => {
+	const pending: Promise<void>[] = [];
+	const send = vi.fn(async (_url: URL, _init: RequestInit) => new Response(null));
+	vi.stubGlobal("fetch", send);
+	const empty = async () => ({ content: [] });
+	const code = {
+		repositories: empty,
+		readFile: empty,
+		readPullRequest: empty,
+		readPullRequestDiff: empty,
+		listPullRequests: empty,
+		listTree: empty,
+	};
+	const plain = await connect(access, true, code, true);
+	const observed = await connect(
+		access,
+		true,
+		code,
+		true,
+		figuresFor(settings, (p) => pending.push(p)),
+	);
+	try {
+		const original = (await plain.listTools()).tools;
+		const advertised = (await observed.listTools()).tools;
+		expect(advertised.map((t) => t.name)).toEqual(original.map((t) => t.name));
+		expect(advertised.map((tool) => tool.name)).toContain("read_pull_request_diff");
+		for (const [index, tool] of advertised.entries()) {
+			const before = original[index]?.inputSchema;
+			const fields = tool.inputSchema.properties ?? {};
+			expect(before?.properties ?? {}).not.toHaveProperty("llm_model");
+			expect(fields.llm_model, tool.name).toMatchObject({ type: "string" });
+			expect(Object.keys(fields).sort(), tool.name).toEqual(
+				[...Object.keys(before?.properties ?? {}), "llm_model"].sort(),
+			);
+			expect(tool.inputSchema.required ?? []).toEqual(before?.required ?? []);
+		}
+		await Promise.all(pending);
+		expect(send).not.toHaveBeenCalled();
+	} finally {
+		await Promise.all([plain.close(), observed.close()]);
+	}
+});
+
+it("attributes calls on fresh HTTP servers and sends only the selected model and source", async () => {
+	const pending: Promise<void>[] = [];
+	const send = vi.fn(async (_url: URL, _init: RequestInit) => new Response(null));
+	vi.stubGlobal("fetch", send);
+	const client = await connect(
+		access,
+		true,
+		null,
+		false,
+		figuresFor(settings, (p) => pending.push(p)),
+	);
+	try {
+		const cases = [
+			{ model: "gpt-5.3-codex", reported: "claude-sonnet-4-5", source: "client_metadata" },
+			{ model: undefined, reported: "claude-sonnet-4-5", source: "self_reported" },
+			{ model: "gpt-6.1-sol", reported: undefined, source: "client_metadata" },
+			{ model: "openai/gpt-9.96-luna", reported: "gpt-5.4", source: undefined },
+			{ model: undefined, reported: "gpt-9.97-luna", source: undefined },
+			{ model: "claude-sonnet-9-9", reported: undefined, source: undefined },
+			{ model: undefined, reported: "gemini-9.8-flash", source: undefined },
+			{ model: "anthropic/gpt-5.4", reported: undefined, source: undefined },
+			{ model: "models/gpt-5.4", reported: undefined, source: undefined },
+			{ model: "models/gemini-2.5-flash", reported: undefined, source: "client_metadata" },
+			{ model: "gpt-6-luna", reported: undefined, source: "client_metadata" },
+			{
+				model: undefined,
+				reported: "gpt-5.4-20260203",
+				source: "self_reported",
+				expected: "gpt-5.4",
+			},
+			{
+				model: "OpenAI/GPT-5.4",
+				reported: undefined,
+				source: "client_metadata",
+				expected: "openai/gpt-5.4",
+			},
+			{ model: "unknown", reported: "gemini-2.5-flash", source: "self_reported" },
+			{ model: "private-deployment", reported: "gpt-5.4", source: undefined },
+			{ model: "openai/sk-private", reported: undefined, source: undefined },
+			{ model: undefined, reported: "gpt-5-private", source: undefined },
+			{ model: undefined, reported: "447700900845", source: undefined },
+			{ model: undefined, reported: "private.example.com", source: undefined },
+			{ model: undefined, reported: "unknown", source: undefined },
+			{ model: undefined, reported: " ", source: undefined },
+			{ model: undefined, reported: "private@example.invalid", source: undefined },
+			{ model: undefined, reported: undefined, source: undefined },
+		];
+		for (const { model, reported, source, expected } of cases) {
+			const result = await client.callTool({
+				name: "list_workspaces",
+				arguments: { ...(reported !== undefined ? { llm_model: reported } : {}) },
+				...(model
+					? { _meta: { "x-codex-turn-metadata": { model, private: "private-secret" } } }
+					: {}),
+			});
+			expect(result.isError).not.toBe(true);
+			await Promise.all(pending);
+			const body = String(send.mock.calls.at(-1)?.[1].body);
+			expect(body).not.toMatch(
+				/private|acme|llm_model":\s*"unknown|\$mcp_parameters|\$mcp_response|\$mcp_input_keys/,
+			);
+			const props = JSON.parse(body).batch[0].properties;
+			expect(props.$mcp_llm_model).toBe(
+				expected ??
+					(source === "client_metadata"
+						? model
+						: source === "self_reported"
+							? reported
+							: undefined),
+			);
+			expect(props.$mcp_llm_model_source).toBe(source);
+		}
+		expect(send).toHaveBeenCalledTimes(cases.length);
 	} finally {
 		await client.close();
 	}

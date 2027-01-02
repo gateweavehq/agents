@@ -101,6 +101,8 @@ BETTER_AUTH_SECRET=
 # FILES_ONLY_RUNS=
 # Optional: keeps workspaces in a jurisdiction, such as `eu`.
 # DURABLE_OBJECT_JURISDICTION=
+# Optional. Pause PostHog exports without discarding the project settings.
+# POSTHOG_DISABLED=1
 # Never set in a self-hosted deployment: the public demo environment's own switch.
 # AGENTS_DEMO=
 # 1 lets owners and admins download their workspace as a file (docs/workspace-export.md).

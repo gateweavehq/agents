@@ -224,6 +224,7 @@ after updating.
 | `TARGET_RULE`                       | `log` (the default) or `enforce` for destinations the agent learned only from outside content. See [below](#tool-destinations).                                                                                                                                                                                                                       |
 | `FILES_ONLY_RUNS`                   | `1` lets through turns of agents set to work on a repository's files without a sandbox. Unset everywhere for now.                                                                                                                                                                                                                                     |
 | `AGENTS_MAIL_ORIGIN`                | The exact HTTPS origin of the Gateweave Mail deployment whose signed events a drafting agent takes, with no trailing slash. See [below](#email).                                                                                                                                                                                                      |
+| `POSTHOG_DISABLED`                  | Set to `1` to pause PostHog AI and MCP exports without removing the settings.                                                                                                                                                                                                                                                                         |
 | `AGENTS_WORKSPACE_EXPORT`           | `1` lets owners and admins download their workspace as a file, from its settings ([what it holds](workspace-export.md)). Off when unset, and always off on the public demo.                                                                                                                                                                           |
 | `FLOWS`                             | `1` turns on [flows](flows.md), which are not finished. Leave unset.                                                                                                                                                                                                                                                                                  |
 | `AGENTS_DEMO`                       | Never for self-hosting. `1` is Gateweave's public demo switch, set by the demo environment.                                                                                                                                                                                                                                                           |
@@ -613,6 +614,13 @@ show which agents are left.
 This export is off by default. To enable it across the deployment, set the Worker secret
 `POSTHOG_AI_PROJECT_TOKEN` to your project token and `POSTHOG_AI_HOST` to its HTTPS ingestion
 origin, for example `https://eu.i.posthog.com`. Remove either setting to stop it.
+
+To pause both AI and MCP exports while keeping the credentials, set the Worker variable
+`POSTHOG_DISABLED` to `1` and apply the configuration. Clear it to resume with the same
+settings. While paused, tools keep their original schemas and the Worker sends no new
+PostHog events. Existing data and local run history remain available. The separate
+[evaluation script](evaluations/shop-assistant.md) reads the same variable in its own process.
+
 After each run, one background [batch](https://posthog.com/docs/api/capture)
 sends a trace, a generation per model call and a span per tool call. The trace records the
 run's duration and outcome even without calls. Each event has a null session ID.
@@ -632,7 +640,15 @@ MCP servers. This is off by default and always off in the demo. Each tool handle
 registered name, duration in milliseconds, success or failure, error category, a known client
 name (or `other`) and the server name and version. Each call gets a random identifier that names
 nobody.
-Arguments, results, error messages and user, workspace and session identifiers are excluded.
+Business arguments, results, error messages and user, workspace and session identifiers are excluded.
+
+When enabled, the server advertises the optional `llm_model` field. The PostHog MCP SDK
+prefers supported client metadata and falls back to the self-reported argument. The SDK
+removes its argument before business validation. Reserve this field for analytics in every
+tool schema. The event includes a model label and its source only for exact names in
+`apps/web/src/server/mcp/calling-model.ts`, after lowercasing and removing a date suffix.
+Unlisted names and missing values stay unattributed. Both sources are unverified.
+Never use a model label for billing or access decisions.
 
 ### Usage across workspaces
 

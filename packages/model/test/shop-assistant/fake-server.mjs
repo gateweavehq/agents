@@ -7,7 +7,7 @@ const script = fileURLToPath(
 	new URL("../../../../scripts/evaluate-shop-assistant.mjs", import.meta.url),
 );
 
-export async function run(args, refuse) {
+export async function run(args, refuse, disabled = false) {
 	const calls = [];
 	// A fake server for one run: what its handler rejects with ends that run, loudly.
 	// oxlint-disable-next-line typescript/no-misused-promises
@@ -43,6 +43,7 @@ export async function run(args, refuse) {
 				OPENAI_API_KEY: "fake-model-key",
 				POSTHOG_AI_HOST: host,
 				POSTHOG_AI_PROJECT_TOKEN: "fake-project-token",
+				...(disabled ? { POSTHOG_DISABLED: "1" } : {}),
 			},
 		});
 		let output = "";

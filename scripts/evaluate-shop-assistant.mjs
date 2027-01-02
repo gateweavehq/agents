@@ -87,6 +87,9 @@ async function main() {
 	) {
 		throw new Error("Only the reviewed cases.json and flags --dry and --posthog are allowed");
 	}
+	if (publish && !dry && process.env.POSTHOG_DISABLED?.trim() === "1") {
+		throw new Error("POSTHOG_DISABLED is set. Run without --posthog to evaluate locally.");
+	}
 	const model = dry ? process.env.OPENAI_MODEL || "dry-model" : setting("OPENAI_MODEL");
 	const api = !dry && endpoint("OPENAI_BASE_URL", "/chat/completions");
 	const key = !dry && setting("OPENAI_API_KEY");
