@@ -107,8 +107,8 @@ jobs:
       # The deployment as a visitor finds it (apps/web/smoke): a sandbox opens, and an agent answers.
       - name: Install Chromium
         run: |
-          timeout 180 bun run --cwd apps/web playwright install --with-deps chromium ||
-            bun run --cwd apps/web playwright install chromium
+          timeout 180 bun run --cwd apps/web playwright install --with-deps --only-shell chromium ||
+            bun run --cwd apps/web playwright install --only-shell chromium
       - name: Smoke test
         run: bun run test:smoke
         env:
