@@ -56,6 +56,8 @@ export const AUDIT_ACTIONS = [
 	"flow.turnedOn",
 	"flow.turnedOff",
 	"flow.secretReplaced",
+	"flow.runStopped",
+	"flow.deleted",
 	"trackTriage.setUp",
 	"trackWork.setUp",
 	"track.connected",

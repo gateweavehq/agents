@@ -17,7 +17,8 @@ export const Route = createFileRoute("/$workspace/flows/")({
 
 function FlowsPage() {
 	const { slug } = useWorkspace();
-	const flows = Route.useLoaderData();
+	const data = Route.useLoaderData();
+	const flows = data?.flows;
 	const admin = isAdmin(useMyRole());
 	useDocumentTitle(flows ? "Flows" : undefined);
 	useRefreshWhile(
@@ -25,7 +26,7 @@ function FlowsPage() {
 			false,
 	);
 
-	if (!flows) return <Notice title="Page not found" />;
+	if (!data || !flows) return <Notice title="Page not found" />;
 	return (
 		<div className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6">
 			<header className="flex flex-wrap items-start justify-between gap-4 sm:flex-nowrap">
@@ -102,6 +103,29 @@ function FlowsPage() {
 				<p className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
 					No flows yet. An owner or admin can create one.
 				</p>
+			)}
+			{data.deleted.length > 0 && (
+				<details className="text-sm">
+					<summary className="cursor-pointer text-muted-foreground hover:text-foreground">
+						Runs of deleted flows
+					</summary>
+					<ul className="mt-3 divide-y rounded-lg border">
+						{data.deleted.map(({ id, name, deletedAt }) => (
+							<li key={id}>
+								<Link
+									to="/$workspace/flows/$flowId"
+									params={{ workspace: slug, flowId: id }}
+									className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 p-3 hover:bg-accent/50"
+								>
+									<span className="min-w-0 break-words">{name}</span>
+									<span className="text-xs text-muted-foreground">
+										Deleted <RelativeTime at={deletedAt} />
+									</span>
+								</Link>
+							</li>
+						))}
+					</ul>
+				</details>
 			)}
 		</div>
 	);

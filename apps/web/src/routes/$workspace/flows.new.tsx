@@ -66,6 +66,8 @@ function NewFlowPage() {
 					await navigate({
 						to: "/$workspace/flows/$flowId",
 						params: { workspace: slug, flowId: flow.id },
+						// It was saved just now.
+						ignoreBlocker: true,
 					});
 				}}
 			/>

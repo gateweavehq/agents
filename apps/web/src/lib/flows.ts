@@ -5,6 +5,7 @@
  * deployment has flows turned on: each then finds nothing, as for a missing workspace.
  */
 import type {
+	DeletedFlow,
 	Flow,
 	FlowApproval,
 	FlowEntry,
@@ -54,6 +55,18 @@ export interface FlowListEntry extends Omit<FlowEntry, "lastRun"> {
 	lastRun: FlowRunEntry | null;
 }
 
+export interface FlowList {
+	flows: FlowListEntry[];
+	/** Deleted flows that ran: their runs can still be read. */
+	deleted: DeletedFlow[];
+}
+
+/** What is left to see of a flow that was deleted. */
+export interface DeletedFlowPage {
+	deleted: DeletedFlow;
+	runs: FlowRunEntry[];
+}
+
 export interface FlowPage {
 	flow: Flow;
 	starts: FlowStarts;
@@ -84,6 +97,8 @@ export interface FlowRunPage {
 	everything: boolean;
 	/** Whether the reader can open the agents' own runs. */
 	agentRuns: boolean;
+	/** Whether the reader may stop it, if it has not ended. */
+	mayStop: boolean;
 }
 
 const NO_FLOW = "There is no such flow";
@@ -113,6 +128,9 @@ async function viewerOf(slug: string) {
 }
 
 type Viewer = NonNullable<Awaited<ReturnType<typeof viewerOf>>>;
+
+/** A run is its starter's as much as the admins': they see all of it and may stop it. */
+const ownsRun = ({ admin, userId }: Viewer, startedBy: string) => admin || startedBy === userId;
 
 async function requireAdmin(slug: string): Promise<Viewer> {
 	const viewer = await viewerOf(slug);
@@ -161,17 +179,24 @@ async function choicesOf({ registry }: Viewer): Promise<FlowChoices> {
 /** The workspace's flows; null where there are none to have. */
 export const getFlows = createServerFn({ method: "GET" })
 	.validator(zodShapedValidator(workspaceSlug))
-	.handler(async ({ data: slug }): Promise<FlowListEntry[] | null> => {
+	.handler(async ({ data: slug }): Promise<FlowList | null> => {
 		const viewer = await viewerOf(slug);
 		if (!viewer) return null;
-		const [entries, name] = await Promise.all([viewer.registry.listFlowEntries(), namesOf(viewer)]);
-		return entries.map((entry) => ({
-			...entry,
-			lastRun: entry.lastRun && {
-				...entry.lastRun,
-				startedByName: name(entry.lastRun.startedBy),
-			},
-		}));
+		const [entries, deleted, name] = await Promise.all([
+			viewer.registry.listFlowEntries(),
+			viewer.registry.listDeletedFlows(),
+			namesOf(viewer),
+		]);
+		return {
+			flows: entries.map((entry) => ({
+				...entry,
+				lastRun: entry.lastRun && {
+					...entry.lastRun,
+					startedByName: name(entry.lastRun.startedBy),
+				},
+			})),
+			deleted,
+		};
 	});
 
 /** What a new flow's steps can be pointed at; null for anyone who cannot make one. */
@@ -184,7 +209,7 @@ export const getFlowChoices = createServerFn({ method: "GET" })
 
 export const getFlow = createServerFn({ method: "GET" })
 	.validator(zodShapedValidator(rowOf("flowId")))
-	.handler(async ({ data }): Promise<FlowPage | null> => {
+	.handler(async ({ data }): Promise<FlowPage | DeletedFlowPage | null> => {
 		const viewer = await viewerOf(data.slug);
 		if (!viewer) return null;
 		const [flow, starts, runs, choices, name, { appOrigin }] = await Promise.all([
@@ -195,7 +220,11 @@ export const getFlow = createServerFn({ method: "GET" })
 			namesOf(viewer),
 			import("#/server/origin"),
 		]);
-		if (!flow || !starts) return null;
+		const named = runs.map((run) => ({ ...run, startedByName: name(run.startedBy) }));
+		if (!flow || !starts) {
+			const deleted = await viewer.registry.getDeletedFlow(data.flowId);
+			return deleted && { deleted, runs: named };
+		}
 		const webhook = viewer.admin && flow.definition.trigger.kind === "webhook";
 		return {
 			flow,
@@ -203,7 +232,7 @@ export const getFlow = createServerFn({ method: "GET" })
 			webhookUrl: webhook
 				? `${appOrigin()}/api/triggers/${viewer.workspace.workspaceId}/${flow.id}`
 				: null,
-			runs: runs.map((run) => ({ ...run, startedByName: name(run.startedBy) })),
+			runs: named,
 			choices,
 		};
 	});
@@ -216,10 +245,11 @@ export const getFlowRun = createServerFn({ method: "GET" })
 		const found = await viewer.registry.getFlowRun(data.runId);
 		if (!found || found.flowId !== data.flowId) return null;
 		const { input: _, startedBy, steps, ...run } = found;
-		const everything = viewer.admin || startedBy === viewer.userId;
+		const everything = ownsRun(viewer, startedBy);
 		const asked = run.definition.steps.filter(({ kind }) => kind === "approval");
-		const [flow, approvals, choices, name] = await Promise.all([
+		const [flow, deleted, approvals, choices, name] = await Promise.all([
 			viewer.registry.getFlow(run.flowId),
+			viewer.registry.getDeletedFlow(run.flowId),
 			Promise.all(asked.map(({ id }) => viewer.registry.getFlowApproval(run.id, id))),
 			choicesOf(viewer),
 			namesOf(viewer),
@@ -230,7 +260,7 @@ export const getFlowRun = createServerFn({ method: "GET" })
 				startedByName: name(startedBy),
 				steps: everything ? steps : steps.map((step) => ({ ...step, result: null })),
 			},
-			flowName: flow?.name ?? run.definition.name,
+			flowName: flow?.name ?? deleted?.name ?? run.definition.name,
 			approvals: approvals.flatMap((approval): FlowApprovalView[] => {
 				if (!approval) return [];
 				const mayAnswer = viewer.admin || approval.approver === "member";
@@ -254,6 +284,7 @@ export const getFlowRun = createServerFn({ method: "GET" })
 			choices,
 			everything,
 			agentRuns: viewer.admin,
+			mayStop: everything,
 		};
 	});
 
@@ -307,6 +338,47 @@ export const startFlow = createServerFn({ method: "POST" })
 		});
 		if ("status" in run) throw new Error(run.message);
 		return run.id;
+	});
+
+/** Stops a run where it is; owners, admins and whoever started it may. */
+export const stopFlowRun = createServerFn({ method: "POST" })
+	.validator(zodShapedValidator(rowOf("runId")))
+	.handler(async ({ data }): Promise<void> => {
+		const viewer = await viewerOf(data.slug);
+		if (!viewer) throw new Error("Workspace not found");
+		const run = await viewer.registry.getFlowRun(data.runId);
+		if (!run) throw new Error("There is no such run");
+		if (!ownsRun(viewer, run.startedBy)) {
+			throw new Error("Only owners, admins and whoever started the run can stop it");
+		}
+		const { stopRun } = await import("#/server/flows/actions");
+		const stopped = await stopRun(viewer.workspace, run.id);
+		if ("status" in stopped) throw new Error(stopped.message);
+		const flow = await viewer.registry.getFlow(run.flowId);
+		await viewer.audit({
+			action: "flow.runStopped",
+			target: { type: "flow", id: run.flowId, label: flow?.name ?? run.definition.name },
+		});
+	});
+
+/**
+ * Deletes a flow; its runs stay. Returns the runs that have not ended, in which case nothing was
+ * deleted.
+ */
+export const deleteFlow = createServerFn({ method: "POST" })
+	.validator(zodShapedValidator(rowOf("flowId")))
+	.handler(async ({ data }): Promise<{ open: string[] }> => {
+		const viewer = await requireAdmin(data.slug);
+		const deleted = await viewer.registry.deleteFlow(data.flowId);
+		if ("status" in deleted) {
+			if (deleted.runs.length > 0) return { open: deleted.runs };
+			throw new Error(deleted.message);
+		}
+		await viewer.audit({
+			action: "flow.deleted",
+			target: { type: "flow", id: deleted.id, label: deleted.name },
+		});
+		return { open: [] };
 	});
 
 /** A member's answer to what a run waits for. The registry checks their role and the action. */

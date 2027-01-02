@@ -92,6 +92,7 @@ it("lets owners and admins make, change, turn on and start a flow, and members o
 		["switchFlow", { slug, flowId: flow.id, enabled: true }],
 		["startFlow", { slug, flowId: flow.id, pressKey: "one" }],
 		["replaceFlowSecret", { slug, flowId: flow.id }],
+		["deleteFlow", { slug, flowId: flow.id }],
 	];
 	for (const [name, data] of writes) {
 		const refused = await call(on, name, member, data);
@@ -104,8 +105,9 @@ it("lets owners and admins make, change, turn on and start a flow, and members o
 	expect(seen).toContain("Wait for approval");
 	expect(seen).not.toContain("/api/triggers/");
 	expect(seen).not.toContain("Turn on");
+	expect(seen).not.toContain("Delete");
 
-	for (const [name, data] of writes) {
+	for (const [name, data] of writes.filter(([name]) => name !== "deleteFlow")) {
 		const done = await call(on, name, owner, data);
 		expect(done.failed, `${name}: ${done.text}`).toBe(false);
 	}
@@ -121,6 +123,58 @@ it("lets owners and admins make, change, turn on and start a flow, and members o
 		"flow.secretReplaced",
 		"flow.turnedOn",
 	]);
+});
+
+it("deletes a flow once its runs have ended, and keeps them readable under its name", async () => {
+	const made = await setUp(on, "flows-delete");
+	const { slug, owner, member, registry, flow, workspaceId } = made;
+	const { run } = await waitingRun(made);
+	const data = { slug, flowId: flow.id };
+	const early = await call(on, "deleteFlow", owner, data);
+	expect(early.failed, early.text).toBe(false);
+	expect(early.text).toContain(run.id);
+	expect(await registry.getFlow(flow.id)).not.toBeNull();
+
+	expect((await call(on, "stopFlowRun", owner, { slug, runId: run.id })).failed).toBe(false);
+	expect((await call(on, "deleteFlow", owner, data)).failed).toBe(false);
+	expect(await registry.getFlow(flow.id)).toBeNull();
+	const list = await page(on, `/${slug}/flows`, member);
+	expect(list).toContain("Runs of deleted flows");
+	expect(list).toContain(`/${slug}/flows/${flow.id}`);
+	const left = await page(on, `/${slug}/flows/${flow.id}`, member);
+	expect(left).toContain("Nothing starts it any more");
+	expect(left).toContain(`/${slug}/flows/${flow.id}/runs/${run.id}`);
+	const old = await page(on, `/${slug}/flows/${flow.id}/runs/${run.id}`, member);
+	expect(old).toContain("Announce");
+	expect(old).toContain("The run was stopped here");
+	const { results } = await on.db
+		.prepare("SELECT action FROM audit_event WHERE organization_id = ? AND action LIKE 'flow.%'")
+		.bind(workspaceId)
+		.all<{ action: string }>();
+	expect(results.map(({ action }) => action).sort()).toEqual(["flow.deleted", "flow.runStopped"]);
+});
+
+it("lets owners, admins and whoever started a run stop it, and nobody else", async () => {
+	const made = await setUp(on, "flows-stop");
+	const { slug, owner, member, registry, flow } = made;
+	const { run } = await waitingRun(made);
+	const path = (id: string) => `/${slug}/flows/${flow.id}/runs/${id}`;
+	const stops = { slug, runId: run.id };
+	const refused = await call(on, "stopFlowRun", member, stops);
+	expect(refused.text).toContain("Only owners, admins and whoever started the run can stop it");
+	expect((await registry.getFlowRun(run.id))?.state).toBe("waiting");
+	// The button itself, not the word: a stopped run says "Stopped".
+	expect(await page(on, path(run.id), member)).not.toContain("lucide-square");
+	expect(await page(on, path(run.id), owner)).toContain("lucide-square");
+
+	const own = await registry.startFlowRun(flow.id, { startedBy: member.userId });
+	expect(await page(on, path(own.id), member)).toContain("lucide-square");
+	expect((await call(on, "stopFlowRun", member, { slug, runId: own.id })).failed).toBe(false);
+	expect((await registry.getFlowRun(own.id))?.state).toBe("stopped");
+	expect(await page(on, path(own.id), member)).not.toContain("lucide-square");
+
+	expect((await call(on, "stopFlowRun", owner, stops)).failed).toBe(false);
+	expect((await registry.getFlowRun(run.id))?.state).toBe("stopped");
 });
 
 it("shows what the steps gave to admins and whoever started the run, and the input to nobody", async () => {
@@ -185,13 +239,38 @@ it("takes an answer only from the role the step asks for, about the action that 
 });
 
 it("shows nothing to someone outside the workspace", async () => {
-	const { slug, outsider, flow, registry } = await setUp(on, "flows-outside");
+	// The approval is one any member may give, so nothing but membership stands in the way.
+	const made = await setUp(on, "flows-outside", "member");
+	const { slug, outsider, owner, flow, registry } = made;
+	const { run, asked } = await waitingRun(made);
 	const data = { slug, flowId: flow.id };
-	expect((await call(on, "getFlows", outsider, slug, "GET")).text).not.toContain("Announce");
-	expect((await call(on, "getFlow", outsider, data, "GET")).text).not.toContain("Announce");
-	const write = await call(on, "switchFlow", outsider, { ...data, enabled: true });
-	expect(write.text).toContain("Workspace not found");
-	expect((await registry.getFlow(flow.id))?.enabled).toBe(false);
+	const reads: [string, unknown][] = [
+		["getFlows", slug],
+		["getFlow", data],
+		["getFlowRun", { ...data, runId: run.id }],
+	];
+	for (const [name, input] of reads) {
+		expect((await call(on, name, owner, input, "GET")).text, name).toContain("Announce");
+		expect((await call(on, name, outsider, input, "GET")).text, name).not.toContain("Announce");
+	}
+	const answer = { stepId: "ask", digest: asked.digest, approve: true };
+	const writes: [string, unknown][] = [
+		["saveFlow", { slug, flow: { definition: definition() } }],
+		["switchFlow", { ...data, enabled: false }],
+		["startFlow", { ...data, pressKey: "one" }],
+		["replaceFlowSecret", data],
+		["deleteFlow", data],
+		["stopFlowRun", { slug, runId: run.id }],
+		["answerFlowApproval", { slug, runId: run.id, ...answer }],
+	];
+	for (const [name, input] of writes) {
+		const write = await call(on, name, outsider, input);
+		expect(write.failed, name).toBe(true);
+		expect(write.text, name).toContain("Workspace not found");
+	}
+	expect((await registry.getFlow(flow.id))?.enabled).toBe(true);
+	expect((await registry.getFlowRun(run.id))?.state).toBe("waiting");
+	expect((await registry.getFlowApproval(run.id, "ask"))?.state).toBe("pending");
 });
 
 it("has no flows where they are off", async () => {
