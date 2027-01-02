@@ -9,6 +9,7 @@ export const getWorkspace = createServerFn({ method: "GET" })
 		const { legalLinks } = await import("#/server/legal");
 		const { demoEnabled } = await import("#/server/demo/mode");
 		const { exportEnabled } = await import("#/server/workspace-export-switch");
+		const { flowsOn } = await import("#/server/flows/switch");
 		const member = await currentMember(slug);
 		if (!member) return null;
 		const { user, membership } = member;
@@ -22,6 +23,8 @@ export const getWorkspace = createServerFn({ method: "GET" })
 			legal: legalLinks(),
 			/** Whether the deployment offers a download of the workspace. */
 			exportEnabled: exportEnabled(),
+			/** Whether the deployment has flows, which are not finished. */
+			flows: flowsOn(),
 			/** A sandbox of the public demo, which says so on every page. */
 			demo: demoEnabled(),
 			/** On the demo, when the visitor was made (ms), which is what cleanup counts a day from. */
