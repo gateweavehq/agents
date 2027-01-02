@@ -3,6 +3,7 @@
  * instance's id is the run's, so a run is walked by one instance.
  */
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
+import { callTrackTool } from "@gateweave/agents-runtime";
 import { db } from "../auth";
 import { findRegistry } from "../registry";
 import { type DurableStep, type FlowRegistry, walkFlow } from "./engine";
@@ -17,6 +18,12 @@ export class FlowWorkflow extends WorkflowEntrypoint<Env, FlowParams> {
 		const { workspaceId, runId } = event.payload;
 		// Found again each time the workflow wakes, as the workspace may have moved since.
 		const registry = await findRegistry(db, workspaceId);
-		await walkFlow(runId, step as unknown as DurableStep, registry as unknown as FlowRegistry);
+		await walkFlow(
+			runId,
+			step as unknown as DurableStep,
+			registry as unknown as FlowRegistry,
+			undefined,
+			callTrackTool,
+		);
 	}
 }

@@ -1,4 +1,4 @@
-import { runInDurableObject } from "cloudflare:test";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { FLOW_LIMITS, type FlowDefinitionInput } from "@gateweave/agents-model";
 import { describe, expect, it } from "vitest";
@@ -134,11 +134,11 @@ describe("flows", () => {
 				expect(instance.getFlow(flow.id)).toBeNull();
 				expect(instance.getFlowRun(run.id)).toBeNull();
 				expect(instance.listFlowRuns(flow.id)).toEqual([]);
-				expect(instance.setFlowEnabled(flow.id, false)).toBeNull();
-				expect(instance.saveFlow({ definition: definition() }, ADA)).toMatchObject({
+				expect(await instance.setFlowEnabled(flow.id, false)).toBeNull();
+				expect(await instance.saveFlow({ definition: definition() }, ADA)).toMatchObject({
 					status: "refused",
 				});
-				expect(instance.startFlowRun(flow.id, { startedBy: ADA })).toMatchObject({
+				expect(await instance.startFlowRun(flow.id, { startedBy: ADA })).toMatchObject({
 					status: "refused",
 				});
 			} finally {
@@ -224,5 +224,94 @@ describe("a run's approval and limits", () => {
 		expect(await stub.flowSecret(ref, "https://b.example.com")).toMatchObject({
 			status: "refused",
 		});
+	});
+});
+
+/** A delivery signed as Standard Webhooks has it. */
+async function signed(secret: string, id: string, body: string) {
+	const timestamp = String(Math.floor(Date.now() / 1000));
+	const raw = Uint8Array.from(atob(secret.slice("whsec_".length)), (c) => c.charCodeAt(0));
+	const key = await crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-256" }, false, [
+		"sign",
+	]);
+	const bytes = new TextEncoder().encode(`${id}.${timestamp}.${body}`);
+	const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, bytes));
+	return { id, timestamp, signature: `v1,${btoa(String.fromCharCode(...mac))}` };
+}
+
+async function triggered(stub: Stub, trigger: FlowDefinitionInput["trigger"]) {
+	const flow = await stub.saveFlow({ definition: { ...definition(), trigger } }, ADA);
+	if ("status" in flow) throw new Error(flow.message);
+	await stub.setFlowEnabled(flow.id, true);
+	return flow;
+}
+
+describe("what else starts a run", () => {
+	it("is a signed webhook delivery, once however often it arrives", async () => {
+		const stub = registry();
+		const flow = await triggered(stub, { kind: "webhook" });
+		const made = await stub.setFlowWebhook(flow.id);
+		if ("status" in made) throw new Error(made.message);
+		const body = '{"title":"2.0"}';
+		const headers = await signed(made.secret, "msg-1", body);
+		const first = await stub.receiveFlowDelivery(flow.id, headers, body);
+		expect(first).toMatchObject({ status: "run", run: { state: "queued" } });
+		expect(await stub.receiveFlowDelivery(flow.id, headers, body)).toEqual(first);
+		const [run, ...others] = await stub.listFlowRuns(flow.id);
+		expect(others).toEqual([]);
+		expect(await stub.getFlowRun(run?.id ?? "")).toMatchObject({
+			startedBy: "webhook",
+			input: body,
+		});
+
+		expect(await stub.receiveFlowDelivery(flow.id, headers, '{"title":"3.0"}')).toEqual({
+			status: "unauthorized",
+		});
+		expect(await registry().receiveFlowDelivery(flow.id, headers, body)).toEqual({
+			status: "not_found",
+		});
+		await stub.setFlowEnabled(flow.id, false);
+		const later = await signed(made.secret, "msg-2", body);
+		expect(await stub.receiveFlowDelivery(flow.id, later, body)).toEqual({ status: "skipped" });
+		expect(JSON.stringify(await stub.getFlow(flow.id))).not.toContain("sealed");
+	});
+
+	it("is no delivery to a flow that takes none", async () => {
+		const stub = registry();
+		const flow = await switchedOn(stub);
+		expect(await stub.setFlowWebhook(flow.id)).toMatchObject({ status: "refused" });
+	});
+
+	it("is its schedule, once for each time that is due", async () => {
+		const stub = registry();
+		const flow = await triggered(stub, {
+			kind: "schedule",
+			schedule: { cron: "0 9 * * *", timeZone: "UTC" },
+		});
+		await runInDurableObject(stub, (_, state) => {
+			state.storage.sql.exec("UPDATE flows SET next_run_at = 1");
+		});
+		await runDurableObjectAlarm(stub);
+		await runDurableObjectAlarm(stub);
+		const runs = await stub.listFlowRuns(flow.id);
+		expect(runs.map(({ startedBy }) => startedBy)).toEqual(["schedule"]);
+		await runInDurableObject(stub, (_, state) => {
+			const row = state.storage.sql.exec("SELECT next_run_at AS at FROM flows").one();
+			expect(row.at).toBeGreaterThan(Date.now());
+		});
+	});
+
+	it("ends a run whose instance is gone, so it no longer counts", async () => {
+		const stub = registry();
+		const flow = await switchedOn(stub);
+		const run = await started(stub, flow.id);
+		await runInDurableObject(stub, async (instance, state) => {
+			state.storage.sql.exec("UPDATE flow_runs SET started_at = 1");
+			// As if the last look were long ago.
+			state.storage.kv.put("flows-looked", 0);
+			Reflect.set(instance, "keepFlowRun", () => Promise.resolve("lost"));
+			await instance.alarm();
+		});
+		expect(await stub.getFlowRun(run.id)).toMatchObject({ state: "failed" });
 	});
 });

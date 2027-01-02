@@ -2,7 +2,7 @@ import type { FlowDefinition, FlowRunDetail } from "@gateweave/agents-model";
 import { flowDefinition } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
 import { describe, expect, it } from "vitest";
-import { type DurableStep, type FlowRegistry, walkFlow } from "./engine";
+import { type DurableStep, type FlowRegistry, type Track, walkFlow } from "./engine";
 import { type Network, sendFlowRequest } from "./http";
 
 const SECRET = "s3cret-value";
@@ -75,6 +75,7 @@ function registry(flow: FlowDefinition, answer: "approved" | "expired" = "approv
 		},
 		closeFlowApproval: () => ({ state: answer, decidedBy: "ada" }) as never,
 		flowSecret: () => ({ value: SECRET }),
+		flowServer: () => ({ name: "Track" }) as never,
 	};
 	return { registry: made, ended, asked };
 }
@@ -131,6 +132,63 @@ describe("a flow's walk", () => {
 		expect(ended.at(-1)).toEqual(["run", "stopped"]);
 		expect(asked[0]).toContain("https://api.example.com/items/a/../b");
 		expect(asked[0]).not.toContain(SECRET);
+	});
+});
+
+describe("a flow's issue steps", () => {
+	const create = {
+		id: "file",
+		kind: "create_issue",
+		serverId: "track",
+		team: "ENG",
+		title: "Release {{input.title}}",
+	};
+	const note = {
+		id: "note",
+		kind: "update_issue",
+		serverId: "track",
+		issue: "{{steps.file.key}}",
+		status: "done",
+		comment: "Filed",
+	};
+
+	it("write with one key over a lost answer, and read the new issue's key", async () => {
+		const { registry: held, ended } = registry(definition(create, note));
+		const calls: [string, Record<string, string>][] = [];
+		const track: Track = async (_server, tool, args) => {
+			calls.push([tool, args]);
+			if (calls.length === 1) throw new Error("Bearer leaked-key");
+			return { result: { key: "ENG-7" } };
+		};
+		const walk = durable();
+		// Workflows asks a keyed step again; here the walk is run again, as after a restart.
+		await walkFlow("run-1", walk.step, held, undefined, track);
+		expect(JSON.stringify(ended)).not.toContain("leaked-key");
+		ended.length = 0;
+		walk.kept.delete("record file");
+		walk.kept.delete("end the run");
+		await walkFlow("run-1", walk.step, held, undefined, track);
+		expect(calls.map(([tool]) => tool)).toEqual([
+			"create_issue",
+			"create_issue",
+			"update_issue",
+			"add_comment",
+		]);
+		expect(calls[0]?.[1]).toEqual(calls[1]?.[1]);
+		expect(calls[1]?.[1]).toMatchObject({ idempotencyKey: "flow-run-1-file" });
+		expect(calls[2]?.[1]).toEqual({ key: "ENG-7", status: "done" });
+		expect(ended.at(-1)).toEqual(["run", "succeeded"]);
+	});
+
+	it("fail the step with what Track refused", async () => {
+		const { registry: held, ended } = registry(definition(create));
+		await walkFlow("run-1", durable().step, held, undefined, async () => ({
+			refused: "Track refused create_issue: No such team",
+		}));
+		expect(ended).toEqual([
+			["file", "failed", undefined, "Track refused create_issue: No such team"],
+			["run", "failed"],
+		]);
 	});
 });
 

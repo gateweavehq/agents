@@ -87,6 +87,7 @@ import m0085 from "./0085_nifty_rockslide.sql";
 import m0086 from "./0086_motionless_madame_masque.sql";
 import m0087 from "./0087_lively_ares.sql";
 import m0088 from "./0088_orange_harpoon.sql";
+import m0089 from "./0089_talented_bulldozer.sql";
 import journal from "./meta/_journal.json";
 
 export default {
@@ -181,5 +182,6 @@ export default {
 		m0086,
 		m0087,
 		m0088,
+		m0089,
 	},
 };

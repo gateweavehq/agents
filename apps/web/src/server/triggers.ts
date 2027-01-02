@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { db } from "./auth";
 import { schema } from "./db";
 import { demoEnabled } from "./demo/mode";
+import { receiveFlowHook } from "./flows/hook";
 import { limitTriggerRequests } from "./rate-limit";
 import { conversationFor, registryFor } from "./registry";
 import { runsPage } from "./runs-page";
@@ -69,6 +70,10 @@ export async function receiveTrigger(
 			mode: mode === "scripted" && origin !== AGENTS_STAGING ? "refused" : mode,
 		},
 	);
+	// The same address takes a flow's deliveries, by the flow's id in the trigger's place.
+	if (receipt.status === "not_found" && env.FLOWS === "1") {
+		return receiveFlowHook(ref, triggerId, { id, timestamp, signature }, body);
+	}
 	const runs = runsPage(workspace.slug, origin);
 	return answer(ref, runs, receipt);
 }

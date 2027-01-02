@@ -1532,6 +1532,10 @@ export const flows = sqliteTable("flows", {
 	createdBy: text("created_by").notNull(),
 	createdAt: integer("created_at").notNull(),
 	updatedAt: integer("updated_at").notNull(),
+	/** The sealed secret its webhook deliveries are signed with; none until one is made. */
+	webhookSealed: text("webhook_sealed"),
+	/** When a flow that is on and scheduled starts next. */
+	nextRunAt: integer("next_run_at"),
 });
 
 /** A flow's definitions. A saved one never changes (a trigger in its migration refuses it). */

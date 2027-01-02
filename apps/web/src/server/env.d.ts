@@ -184,8 +184,6 @@ declare namespace Cloudflare {
 		AGENTS_DEMO?: string;
 		/** `1` turns flows on. Never set in production. */
 		FLOWS?: string;
-		/** Walks flow runs (`server/flows`); bound only where flows are tried. */
-		FLOW?: Workflow<import("./flows/workflow").FlowParams>;
 		/**
 		 * `1` lets owners and admins download their workspace as a file, from its settings
 		 * (docs/workspace-export.md). Off when unset.

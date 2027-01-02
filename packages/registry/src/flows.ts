@@ -14,9 +14,10 @@ import {
 	flowDecision,
 	flowSave,
 	flowStart,
+	nextScheduledRun,
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
-import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, lt, lte, min } from "drizzle-orm";
 import { flowApprovals, flowRuns, flowSteps, flows, flowVersions } from "./db/schema";
 import { bindSecret, secretSends } from "./environment";
 import type { Db } from "./state";
@@ -27,12 +28,23 @@ const OPEN = ["queued", "running", "waiting"] as const;
 export interface FlowRefusal {
 	status: "refused";
 	message: string;
+	/** Set where a caller answers each reason its own way. */
+	code?: "missing" | "off" | "input" | "limit";
 }
 
-const refused = (message: string): FlowRefusal => ({ status: "refused", message });
+const refused = (message: string, code?: FlowRefusal["code"]): FlowRefusal => ({
+	status: "refused",
+	message,
+	...(code && { code }),
+});
+
+/** A flow's row without what only the server reads. */
+function summaryOf({ webhookSealed: _, nextRunAt: __, ...flow }: typeof flows.$inferSelect) {
+	return flow;
+}
 
 export function listFlows(db: Db): FlowSummary[] {
-	return db.select().from(flows).orderBy(asc(flows.name), asc(flows.id)).all();
+	return db.select().from(flows).orderBy(asc(flows.name), asc(flows.id)).all().map(summaryOf);
 }
 
 function versionOf(db: Db, flowId: string, version: number): FlowDefinition {
@@ -47,7 +59,7 @@ function versionOf(db: Db, flowId: string, version: number): FlowDefinition {
 
 export function getFlow(db: Db, flowId: string): Flow | null {
 	const row = db.select().from(flows).where(eq(flows.id, flowId)).get();
-	return row ? { ...row, definition: versionOf(db, row.id, row.version) } : null;
+	return row ? { ...summaryOf(row), definition: versionOf(db, row.id, row.version) } : null;
 }
 
 /** A new flow, off; or a new version of one, when its definition changed. */
@@ -88,12 +100,80 @@ export function saveFlow(db: Db, input: unknown, by: string, now: number): Flow 
 	db.insert(flowVersions)
 		.values({ flowId, version, definition, createdBy: by, createdAt: now })
 		.run();
+	planFlow(db, flowId, now);
 	return getFlow(db, flowId) as Flow;
 }
 
 export function setFlowEnabled(db: Db, flowId: string, enabled: boolean, now: number): Flow | null {
 	db.update(flows).set({ enabled, updatedAt: now }).where(eq(flows.id, flowId)).run();
+	planFlow(db, flowId, now);
 	return getFlow(db, flowId);
+}
+
+/** Notes when the flow's schedule starts it next; nothing for one that is off or has none. */
+function planFlow(db: Db, flowId: string, now: number): void {
+	const flow = getFlow(db, flowId);
+	if (!flow) return;
+	const { trigger } = flow.definition;
+	const nextRunAt =
+		flow.enabled && trigger.kind === "schedule" ? nextScheduledRun(trigger.schedule, now) : null;
+	db.update(flows).set({ nextRunAt }).where(eq(flows.id, flowId)).run();
+}
+
+export function nextFlowScheduleAt(db: Db): number | null {
+	return (
+		db
+			.select({ at: min(flows.nextRunAt) })
+			.from(flows)
+			.get()?.at ?? null
+	);
+}
+
+/**
+ * Starts the run of each schedule that is due, once for that time, and plans the next. Times
+ * missed while nothing ran are not made up. One over a limit is left out.
+ */
+export function startScheduledFlows(db: Db, now: number): string[] {
+	const due = db
+		.select({ id: flows.id, at: flows.nextRunAt })
+		.from(flows)
+		.where(and(isNotNull(flows.nextRunAt), lte(flows.nextRunAt, now)))
+		.all();
+	const started: string[] = [];
+	for (const { id, at } of due) {
+		const run = startFlowRun(db, id, { startedBy: "schedule", key: `schedule:${at}` }, now);
+		if (!("status" in run)) started.push(run.id);
+		planFlow(db, id, now);
+	}
+	return started;
+}
+
+/** The runs that have not ended and are old enough that their instance should be there. */
+export function openFlowRuns(db: Db, before: number): Pick<FlowRun, "id" | "state">[] {
+	return db
+		.select({ id: flowRuns.id, state: flowRuns.state })
+		.from(flowRuns)
+		.where(and(inArray(flowRuns.state, [...OPEN]), lt(flowRuns.startedAt, before)))
+		.all();
+}
+
+export function hasOpenFlowRuns(db: Db): boolean {
+	return openFlowRuns(db, Number.MAX_SAFE_INTEGER).length > 0;
+}
+
+export function flowWebhook(db: Db, flowId: string): { sealed: string | null } | null {
+	const flow = getFlow(db, flowId);
+	if (flow?.definition.trigger.kind !== "webhook") return null;
+	const row = db
+		.select({ sealed: flows.webhookSealed })
+		.from(flows)
+		.where(eq(flows.id, flowId))
+		.get();
+	return row ?? null;
+}
+
+export function setFlowWebhookSecret(db: Db, flowId: string, sealed: string): void {
+	db.update(flows).set({ webhookSealed: sealed }).where(eq(flows.id, flowId)).run();
 }
 
 const runColumns = {
@@ -161,17 +241,17 @@ export function startFlowRun(
 		if (made) return getFlowRun(db, made.id) as FlowRunDetail;
 	}
 	const flow = getFlow(db, flowId);
-	if (!flow) return refused("There is no such flow");
-	if (!flow.enabled) return refused("The flow is off");
+	if (!flow) return refused("There is no such flow", "missing");
+	if (!flow.enabled) return refused("The flow is off", "off");
 	const json = JSON.stringify(data ?? null) ?? "null";
-	if (json.length > FLOW_LIMITS.input) return refused("The input is too large");
+	if (json.length > FLOW_LIMITS.input) return refused("The input is too large", "input");
 	const open = db
 		.select({ n: count() })
 		.from(flowRuns)
 		.where(inArray(flowRuns.state, [...OPEN]))
 		.get()?.n;
 	if ((open ?? 0) >= FLOW_LIMITS.running) {
-		return refused(`A workspace runs at most ${FLOW_LIMITS.running} flows at once`);
+		return refused(`A workspace runs at most ${FLOW_LIMITS.running} flows at once`, "limit");
 	}
 	const id = crypto.randomUUID();
 	db.insert(flowRuns)

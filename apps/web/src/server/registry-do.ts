@@ -1,4 +1,5 @@
 import {
+	type FlowRunState,
 	KEYED_PROVIDERS,
 	type McpToolPinEvent,
 	type MemoryAgentEvent,
@@ -26,6 +27,7 @@ import { assertDemo, demoEnabled, OFF_IN_DEMO } from "./demo/mode";
 import { mailer } from "./email";
 import { sendOnce } from "./email/send-once";
 import { modelKeyCapEmail, sandboxBudgetEmail, sandboxMinutesEmail } from "./email/templates";
+import { keepInstance } from "./flows/instance";
 import { clearAlarmStep, noteAlarmStep } from "./job-health";
 import { runsPage } from "./runs-page";
 
@@ -59,6 +61,11 @@ export class RegistryDO extends Registry {
 	protected override async alarmStepWorked(step: AlarmStep, inARow: number): Promise<void> {
 		const workspaceId = this.ctx.id.name;
 		if (workspaceId) await clearAlarmStep(db, workspaceId, step, inARow);
+	}
+
+	protected override keepFlowRun(run: { id: string; state: FlowRunState }) {
+		const workspaceId = this.ctx.id.name;
+		return keepInstance(this.env.FLOW, workspaceId, run);
 	}
 
 	protected override sampleAllowed(): boolean {

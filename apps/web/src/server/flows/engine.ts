@@ -7,9 +7,11 @@ import {
 	type FlowContext,
 	type FlowRunDetail,
 	type FlowStep,
+	fillFlowText,
 	flowConditionHolds,
 } from "@gateweave/agents-model";
 import type { RegistryDO } from "@gateweave/agents-registry";
+import type { TrackCallResult, TrackWriteTool } from "@gateweave/agents-runtime";
 import { FlowRequestRefused, type Network, sendFlowRequest } from "./http";
 import { approvalAction, renderRequest } from "./render";
 
@@ -24,10 +26,18 @@ export type FlowRegistry = {
 		| "endFlowRun"
 		| "requestFlowApproval"
 		| "closeFlowApproval"
-		| "flowSecret"]: (
+		| "flowSecret"
+		| "flowServer"]: (
 		...args: Parameters<RegistryDO[K]>
 	) => Maybe<Awaited<ReturnType<RegistryDO[K]>>>;
 };
+
+/** One writing tool of a Track server (`callTrackTool`). */
+export type Track = (
+	server: NonNullable<Awaited<ReturnType<RegistryDO["flowServer"]>>>,
+	tool: TrackWriteTool,
+	args: Record<string, string>,
+) => Promise<TrackCallResult>;
 
 export interface DurableStep {
 	do<T extends Rpc.Serializable<T>>(
@@ -48,6 +58,9 @@ const READ = { retries: { limit: 3, delay: 10_000 }, timeout: 120_000 };
 /** A send is not tried again on its own: nobody knows whether the first one arrived. */
 const SEND = { retries: { limit: 0, delay: 0 }, timeout: 120_000 };
 
+/** A call that carries a stable key, which Track takes once however often it arrives. */
+const KEYED = { retries: { limit: 3, delay: 10_000 }, timeout: 120_000 };
+
 /** A step that ends the run, as failed or as meant. */
 class Ended extends Error {
 	constructor(
@@ -64,6 +77,7 @@ export async function walkFlow(
 	step: DurableStep,
 	registry: FlowRegistry,
 	network?: Network,
+	track?: Track,
 ): Promise<void> {
 	const run = await step.do("read the run", RECORD, async () => {
 		const found: FlowRunDetail | null = await registry.getFlowRun(runId);
@@ -122,9 +136,70 @@ export async function walkFlow(
 				return approval(current, index);
 			case "http":
 				return request(current);
+			case "create_issue":
+				return createIssue(current);
+			case "update_issue":
+				return updateIssue(current);
 			default:
 				throw new Ended("failed", `This server does not run ${current.kind} steps yet`);
 		}
+	}
+
+	async function createIssue(current: Extract<FlowStep, { kind: "create_issue" }>) {
+		const title = fillFlowText(current.title, context).trim().slice(0, 512);
+		const description = fillFlowText(current.description, context);
+		const written = await tracked(`create ${current.id}`, KEYED, current.serverId, "create_issue", {
+			team: current.team,
+			title,
+			description,
+			idempotencyKey: `flow-${runId}-${current.id}`,
+		});
+		return JSON.stringify(written);
+	}
+
+	async function updateIssue(current: Extract<FlowStep, { kind: "update_issue" }>) {
+		const key = fillFlowText(current.issue, context).trim();
+		let written: Record<string, unknown> = { key };
+		if (current.status) {
+			written = await tracked(`update ${current.id}`, SEND, current.serverId, "update_issue", {
+				key,
+				status: current.status,
+			});
+		}
+		if (current.comment) {
+			await tracked(`comment ${current.id}`, KEYED, current.serverId, "add_comment", {
+				key,
+				body: fillFlowText(current.comment, context),
+				idempotencyKey: `flow-${runId}-${current.id}`,
+			});
+		}
+		return JSON.stringify(written);
+	}
+
+	/** One Track call as a durable step. Its record holds the issue's key and address alone. */
+	async function tracked(
+		name: string,
+		config: typeof SEND,
+		serverId: string,
+		tool: TrackWriteTool,
+		args: Record<string, string>,
+	): Promise<Record<string, unknown>> {
+		const outcome = await step.do(name, config, async () => {
+			const server = await registry.flowServer(serverId);
+			if (!server || !track) return { refused: "There is no such Track server" };
+			let answer: TrackCallResult;
+			try {
+				answer = await track(server, tool, args);
+			} catch {
+				// The error of a request can carry the key it was sent with.
+				throw new Error("Track could not be reached");
+			}
+			if ("refused" in answer) return { refused: answer.refused };
+			const { key = args.key, url, proposed } = answer.result;
+			return { written: JSON.stringify({ key, url, ...(proposed ? { proposed: true } : {}) }) };
+		});
+		if ("refused" in outcome) throw new Ended("failed", outcome.refused ?? "Track refused it");
+		return JSON.parse(outcome.written) as Record<string, unknown>;
 	}
 
 	async function approval(current: Extract<FlowStep, { kind: "approval" }>, index: number) {

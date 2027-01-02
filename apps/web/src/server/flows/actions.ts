@@ -8,6 +8,7 @@ import type { FlowDecision, FlowStart } from "@gateweave/agents-model";
 import { registryFor } from "../registry";
 import type { WorkspaceRef } from "../workspaces";
 import { approvalEvent } from "./engine";
+import { ensureInstance, NOT_STARTED } from "./instance";
 
 const OFF = { status: "refused" as const, message: "Flows are off on this server" };
 
@@ -18,22 +19,9 @@ export async function startFlow(workspace: WorkspaceRef, flowId: string, start: 
 	const run = await registry.startFlowRun(flowId, start);
 	// A run that a repeated delivery finds already under way has its instance.
 	if ("status" in run || run.state !== "queued") return run;
-	const { id } = run;
-	try {
-		await flows.create({ id, params: { workspaceId: workspace.workspaceId, runId: id } });
-	} catch (error) {
-		// Already made, by the same delivery a moment ago, or not made at all.
-		const made = await flows.get(id).then(
-			() => true,
-			() => false,
-		);
-		if (!made) {
-			console.error("flows: a run could not be started", error);
-			await registry.endFlowRun(id, "failed");
-			return { status: "refused" as const, message: "The run could not be started" };
-		}
-	}
-	return run;
+	if (await ensureInstance(flows, workspace.workspaceId, run)) return run;
+	await registry.endFlowRun(run.id, "failed");
+	return NOT_STARTED;
 }
 
 export async function answerApproval(
