@@ -50,8 +50,13 @@ describe("writing rules", () => {
 		const stub = registry();
 		const first = await stub.createToolRule({ ...RULE, message: "one" }, "Ada");
 		const second = await stub.createToolRule({ ...RULE, effect: "allow", message: "two" }, "Ada");
+		// A clock set back: the rule written last is the oldest.
+		const clock = vi.spyOn(Date, "now").mockReturnValue(1_000);
+		const oldest = await stub.createToolRule(RULE, "Ada");
+		clock.mockRestore();
 		let rules = await stub.listToolRules();
-		expect(rules.map((rule) => rule.id)).toEqual([first, second]);
+		expect(rules.map((rule) => rule.id)).toEqual([oldest, first, second]);
+		await stub.deleteToolRule(oldest, "Ada");
 
 		await stub.editToolRule(second, { ...RULE, effect: "refuse", message: "two again" }, "Ada");
 		rules = await stub.listToolRules();
@@ -175,13 +180,14 @@ describe("writing rules", () => {
 
 	it("still accepts arbitrary JSON values for equals and not_equals", async () => {
 		const stub = registry();
-		for (const value of [5, true, null, { a: 1 }, ["x"], "text"]) {
-			await stub.createToolRule(
-				{ ...RULE, conditions: [{ pointer: "/n", operator: "equals", value }] },
-				"Ada",
-			);
+		const conditions = (["equals", "not_equals"] as const).flatMap((operator) =>
+			[5, true, null, { a: 1 }, ["x"], "text"].map((value) => ({ pointer: "/n", operator, value })),
+		);
+		for (const condition of conditions) {
+			await stub.createToolRule({ ...RULE, conditions: [condition] }, "Ada");
 		}
-		expect(await stub.listToolRules()).toHaveLength(6);
+		const rules = await stub.listToolRules();
+		expect(rules.map((rule) => rule.conditions)).toEqual(conditions.map((each) => [each]));
 	});
 
 	it("refuses the hundred-and-first rule", async () => {

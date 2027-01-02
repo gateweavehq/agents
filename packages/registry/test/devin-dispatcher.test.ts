@@ -277,28 +277,32 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 				workspaceId,
 			),
 		).toMatchObject({ workspaceId });
-		for (const envInput of [
-			{ BETTER_AUTH_URL: "https://agents.gateweave.com", AGENTS_DEVIN_DISPATCHER: setting },
-			{ BETTER_AUTH_URL: `${AGENTS_STAGING}/path`, AGENTS_DEVIN_DISPATCHER: setting },
-			{ BETTER_AUTH_URL: AGENTS_STAGING, AGENTS_DEMO: "1", AGENTS_DEVIN_DISPATCHER: setting },
-			{ BETTER_AUTH_URL: AGENTS_STAGING, AGENTS_DEVIN_DISPATCHER: setting },
-		]) {
-			const workspace = envInput.AGENTS_DEMO === "1" ? workspaceId : "other-workspace";
-			expect(devinDispatcherConfigFor(envInput, workspace)).toBeNull();
+		// Each is the accepted setting above with one thing wrong, so only that can refuse it.
+		const staging = { BETTER_AUTH_URL: AGENTS_STAGING, AGENTS_DEVIN_DISPATCHER: setting };
+		for (const [name, envInput, workspace] of [
+			["production", { ...staging, BETTER_AUTH_URL: "https://agents.gateweave.com" }, workspaceId],
+			["a path", { ...staging, BETTER_AUTH_URL: `${AGENTS_STAGING}/path` }, workspaceId],
+			["the demo", { ...staging, AGENTS_DEMO: "1" }, workspaceId],
+			["another workspace", staging, "other-workspace"],
+		] as const) {
+			expect(devinDispatcherConfigFor(envInput, workspace), name).toBeNull();
 		}
-		expect(
-			devinDispatcherConfigFor(
-				{
-					BETTER_AUTH_URL: AGENTS_STAGING,
-					AGENTS_DEVIN_DISPATCHER: JSON.stringify({
-						enabled: true,
-						workspaceId,
-						lanes: [{ ...lanes[0], sessionHandle: sessions[0].sessionId }, lanes[1]],
-					}),
-				},
+		for (const [name, first] of [
+			["a provider's session id", { ...lanes[0], sessionHandle: sessions[0].sessionId }],
+			["a repeated lane", { ...lanes[0], lane: lanes[1].lane }],
+			["a repeated binding", { ...lanes[0], bindingId: lanes[1].bindingId }],
+			["a repeated handle", { ...lanes[0], sessionHandle: lanes[1].sessionHandle }],
+		] as const) {
+			const AGENTS_DEVIN_DISPATCHER = JSON.stringify({
+				enabled: true,
 				workspaceId,
-			),
-		).toBeNull();
+				lanes: [first, lanes[1]],
+			});
+			expect(
+				devinDispatcherConfigFor({ ...staging, AGENTS_DEVIN_DISPATCHER }, workspaceId),
+				name,
+			).toBeNull();
+		}
 	});
 
 	it("dispatches two distinct waiting lanes once during one simultaneous alarm", async () => {
@@ -394,87 +398,80 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 	});
 
 	it("fails closed with no dispatcher opt-in, sender config, send credential or Track evidence", async () => {
-		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "waiting" });
-		vi.stubGlobal("fetch", provider.fetch);
-		for (const [index, omit] of [
-			["AGENTS_DEVIN_DISPATCHER"],
-			["AGENTS_DEVIN_MESSAGE_SENDER"],
-			["AGENTS_DEVIN_MESSAGE_SENDER_TOKEN"],
-			["AGENTS_DEVIN_WATCHDOG_TOKEN"],
-		].entries()) {
-			const workspaceId = `dispatcher-disabled-${index}`;
-			await prepare(workspaceId, omit, {
+		const sender = (orgId: string, pins: readonly unknown[]) => ({
+			AGENTS_DEVIN_MESSAGE_SENDER: JSON.stringify({ enabled: true, orgId, sessions: pins }),
+		});
+		// Both lanes have all their evidence, so only what a case takes away can stop the message.
+		const postsOf = async (
+			name: string,
+			{
+				omit = [],
+				change = {},
+				track = true,
+			}: { omit?: string[]; change?: Record<string, string>; track?: boolean } = {},
+		) => {
+			const workspaceId = `dispatcher-closed-${name}`;
+			const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+			vi.stubGlobal("fetch", provider.fetch);
+			const stub = await prepare(workspaceId, omit, {
 				"worker-one": {
-					track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
+					track: track ? trackEvidence(workspaceId, lanes[0], "TEST-1001", 7) : null,
+					provider: providerEvidence(),
+				},
+				"worker-two": {
+					track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
 					provider: providerEvidence(),
 				},
 			});
-			const stub = env.REGISTRY_STAGING.getByName(workspaceId);
+			await stub.setDevinDispatcherSettings(change);
 			await stub.alarmNow();
+			return provider.posts.length;
+		};
+		expect(await postsOf("nothing-missing")).toBe(1);
+		for (const key of [
+			"AGENTS_DEVIN_DISPATCHER",
+			"AGENTS_DEVIN_MESSAGE_SENDER",
+			"AGENTS_DEVIN_MESSAGE_SENDER_TOKEN",
+			"AGENTS_DEVIN_WATCHDOG_TOKEN",
+		]) {
+			expect(await postsOf(key, { omit: [key] }), key).toBe(0);
 		}
-		const mismatchedOrgWorkspace = "dispatcher-sender-org-mismatch";
-		const mismatchedOrgStub = await prepare(mismatchedOrgWorkspace, [], {
-			"worker-one": {
-				track: trackEvidence(mismatchedOrgWorkspace, lanes[0], "TEST-1001", 7),
-				provider: providerEvidence(),
-			},
-		});
-		await mismatchedOrgStub.setDevinDispatcherSettings({
-			AGENTS_DEVIN_MESSAGE_SENDER: JSON.stringify({
-				enabled: true,
-				orgId: "org-other123456",
-				sessions,
-			}),
-		});
-		await mismatchedOrgStub.alarmNow();
-		const mismatchedPinWorkspace = "dispatcher-sender-pin-mismatch";
-		const mismatchedPinStub = await prepare(mismatchedPinWorkspace, [], {
-			"worker-one": {
-				track: trackEvidence(mismatchedPinWorkspace, lanes[0], "TEST-1001", 7),
-				provider: providerEvidence(),
-			},
-		});
-		await mismatchedPinStub.setDevinDispatcherSettings({
-			AGENTS_DEVIN_MESSAGE_SENDER: JSON.stringify({
-				enabled: true,
-				orgId: ORG,
-				sessions: [
-					{ ...sessions[0], sessionId: "devin-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" },
-					sessions[1],
-				],
-			}),
-		});
-		await mismatchedPinStub.alarmNow();
-		const missingTrackWorkspace = "dispatcher-missing-track";
-		await prepare(missingTrackWorkspace, [], {
-			"worker-one": { track: null, provider: providerEvidence() },
-		});
-		await env.REGISTRY_STAGING.getByName(missingTrackWorkspace).alarmNow();
-		expect(provider.posts).toHaveLength(0);
+		expect(await postsOf("sender-org", { change: sender("org-other123456", sessions) })).toBe(0);
+		// The waiting lane's own pin, then its neighbour's: both must be the watchdog's.
+		const elsewhere = `devin-${"e".repeat(32)}`;
+		for (const [index, pins] of [
+			[{ ...sessions[0], sessionId: elsewhere }, sessions[1]],
+			[sessions[0], { ...sessions[1], sessionId: elsewhere }],
+		].entries()) {
+			expect(await postsOf(`sender-pin-${index}`, { change: sender(ORG, pins) })).toBe(0);
+		}
+		expect(await postsOf("track", { track: false })).toBe(0);
 	});
 
 	it("fails closed for unknown or missing billing evidence", async () => {
-		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
-		vi.stubGlobal("fetch", provider.fetch);
-		for (const [index, evidence] of [
-			{ billing: "unknown", freeEligibilityConfirmed: false },
-			null,
-		].entries()) {
-			const workspaceId = `dispatcher-billing-${index}`;
+		for (const [name, provider, posts] of [
+			["confirmed", providerEvidence(), 1],
+			["unknown", providerEvidence({ billing: "unknown", freeEligibilityConfirmed: false }), 0],
+			["missing", null, 0],
+		] as const) {
+			const devin = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+			vi.stubGlobal("fetch", devin.fetch);
+			const workspaceId = `dispatcher-billing-${name}`;
+			// The other lane's evidence is whole: without it nothing is sent, whatever the billing.
 			const stub = await prepare(workspaceId, [], {
-				"worker-one": {
-					track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
-					provider: evidence === null ? null : providerEvidence(evidence),
+				"worker-one": { track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7), provider },
+				"worker-two": {
+					track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3),
+					provider: providerEvidence(),
 				},
 			});
 			await stub.alarmNow();
-			expect(
-				await stub.readDevinDispatcherClaim(
-					claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
-				),
-			).toBeNull();
+			expect(devin.posts, name).toHaveLength(posts);
+			const claim = await stub.readDevinDispatcherClaim(
+				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
+			);
+			expect(claim?.state ?? null, name).toBe(posts === 1 ? "delivered" : null);
 		}
-		expect(provider.posts).toHaveLength(0);
 	});
 
 	it("ingests a newer reassignment from a working lane before the stale waiting lane may send", async () => {
