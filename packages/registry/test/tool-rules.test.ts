@@ -1,6 +1,8 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
+import { TOOL_RULE_CAPS } from "@gateweave/agents-model";
 import { describe, expect, it, vi } from "vitest";
+import type { ToolRuleInput } from "../src/tool-rules";
 
 // Rules on MCP tool calls in the registry: writing them, their caps, and when they go inert.
 // Evaluation itself is the model package's, and what enforcement does is the runtime's.
@@ -66,6 +68,45 @@ describe("writing rules", () => {
 		await stub.deleteToolRule(first, "Ada");
 		rules = await stub.listToolRules();
 		expect(rules.map((rule) => rule.id)).toEqual([second]);
+	});
+
+	it("refuses an edit that could not be written new, or of no rule, and leaves the rules alone", async () => {
+		const stub = registry();
+		const id = await stub.createToolRule(RULE, "Ada");
+		const before = await stub.listToolRules();
+		await runInDurableObject(stub, (instance) => {
+			for (const [change, reason] of [
+				[{ effect: "limit", limit: 0 }, /calls a day/],
+				[{ message: " " }, /needs a message/],
+				[{ conditions: [{ pointer: "url", operator: "exists" }] }, /JSON Pointer/],
+			] as const) {
+				expect(() =>
+					instance.editToolRule(id, { ...RULE, ...change } as ToolRuleInput, "Ada"),
+				).toThrow(reason);
+			}
+			expect(() => instance.editToolRule("no-such-rule", RULE, "Ada")).toThrow(/does not exist/);
+		});
+		expect(await stub.listToolRules()).toEqual(before);
+	});
+
+	it("takes a value up to the cap, counted as JSON, and refuses one character more", async () => {
+		const stub = registry();
+		// The two quotes count.
+		const longest = "x".repeat(TOOL_RULE_CAPS.valueChars - 2);
+		const withValue = (value: string) => ({
+			...RULE,
+			conditions: [{ pointer: "/url", operator: "equals" as const, value }],
+		});
+		const id = await stub.createToolRule(withValue(longest), "Ada");
+		await runInDurableObject(stub, (instance) => {
+			expect(() => instance.createToolRule(withValue(`${longest}x`), "Ada")).toThrow(/at most 512/);
+			expect(() => instance.editToolRule(id, withValue(`${longest}x`), "Ada")).toThrow(
+				/at most 512/,
+			);
+		});
+		expect((await stub.listToolRules()).map((rule) => rule.conditions[0]?.value)).toEqual([
+			longest,
+		]);
 	});
 
 	it("lets a limit of one through once, and refuses the second call", async () => {

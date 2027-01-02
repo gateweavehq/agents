@@ -599,29 +599,34 @@ describe("the staging-only scheduled Devin dispatcher composition", () => {
 		expect(provider.posts).toHaveLength(0);
 	});
 
-	it("a working lane's active hold blocks the waiting lane before any claim or POST", async () => {
-		const workspaceId = "dispatcher-cross-lane-hold";
-		const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
-		vi.stubGlobal("fetch", provider.fetch);
-		const stub = await prepare(workspaceId, [], {
-			"worker-one": {
-				track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7),
-				provider: providerEvidence(),
-			},
-			"worker-two": {
-				track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3, {
-					holds: ["incident-response"],
-				}),
-				provider: providerEvidence(),
-			},
-		});
-		await stub.alarmNow();
-		expect(provider.posts).toHaveLength(0);
-		expect(
-			await stub.readDevinDispatcherClaim(
+	it("an active hold on either lane blocks the waiting one before any claim or POST", async () => {
+		// The waiting lane's own hold is refused twice, by the policy and by the claim store. A hold
+		// on the lane that is working is refused by the claim store alone.
+		for (const [name, own, sibling, posts] of [
+			["none", [], [], 1],
+			["own", ["release-gate"], [], 0],
+			["sibling", [], ["incident-response"], 0],
+		] as const) {
+			const workspaceId = `dispatcher-lane-holds-${name}`;
+			const provider = new FakeProvider({ "worker-one": "waiting", "worker-two": "working" });
+			vi.stubGlobal("fetch", provider.fetch);
+			const stub = await prepare(workspaceId, [], {
+				"worker-one": {
+					track: trackEvidence(workspaceId, lanes[0], "TEST-1001", 7, { holds: [...own] }),
+					provider: providerEvidence(),
+				},
+				"worker-two": {
+					track: trackEvidence(workspaceId, lanes[1], "TEST-1002", 3, { holds: [...sibling] }),
+					provider: providerEvidence(),
+				},
+			});
+			await stub.alarmNow();
+			expect(provider.posts, name).toHaveLength(posts);
+			const claim = await stub.readDevinDispatcherClaim(
 				claimLookup(workspaceId, lanes[0], "TEST-1001", "worker-one-next", 7),
-			),
-		).toBeNull();
+			);
+			expect(claim?.state ?? null, name).toBe(posts === 1 ? "delivered" : null);
+		}
 	});
 
 	it("a lane whose evidence never lands fails the waiting lane closed as unknown", async () => {

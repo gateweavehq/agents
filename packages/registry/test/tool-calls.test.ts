@@ -1,6 +1,8 @@
 import { env } from "cloudflare:workers";
 import { TOOL_CALLS_PER_PAGE } from "@gateweave/agents-model";
 import { describe, expect, it } from "vitest";
+// Loads the registry before the tests. Otherwise the first test waits for it, on its own time limit.
+import "./worker";
 
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
 
