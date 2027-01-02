@@ -4,6 +4,7 @@
  * step. The registry is one workspace's, and trusts its caller for the member's role.
  */
 import {
+	type DeletedFlow,
 	FLOW_LIMITS,
 	type Flow,
 	type FlowApproval,
@@ -19,7 +20,7 @@ import {
 	nextScheduledRun,
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
-import { and, asc, count, desc, eq, inArray, isNotNull, lt, lte, min } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lt, lte, min } from "drizzle-orm";
 import { flowApprovals, flowRuns, flowSteps, flows, flowVersions } from "./db/schema";
 import { bindSecret, secretSends } from "./environment";
 import type { Db } from "./state";
@@ -31,7 +32,7 @@ export interface FlowRefusal {
 	status: "refused";
 	message: string;
 	/** Set where a caller answers each reason its own way. */
-	code?: "missing" | "off" | "input" | "limit";
+	code?: "missing" | "off" | "input" | "limit" | "open";
 }
 
 const refused = (message: string, code?: FlowRefusal["code"]): FlowRefusal => ({
@@ -41,12 +42,26 @@ const refused = (message: string, code?: FlowRefusal["code"]): FlowRefusal => ({
 });
 
 /** A flow's row without what only the server reads. */
-function summaryOf({ webhookSealed: _, nextRunAt: __, ...flow }: typeof flows.$inferSelect) {
+function summaryOf({
+	webhookSealed: _,
+	nextRunAt: __,
+	deletedAt: ___,
+	...flow
+}: typeof flows.$inferSelect) {
 	return flow;
 }
 
+/** A flow that is there: a deleted one is found by nothing but its runs and `getDeletedFlow`. */
+const kept = (flowId: string) => and(eq(flows.id, flowId), isNull(flows.deletedAt));
+
 export function listFlows(db: Db): FlowSummary[] {
-	return db.select().from(flows).orderBy(asc(flows.name), asc(flows.id)).all().map(summaryOf);
+	return db
+		.select()
+		.from(flows)
+		.where(isNull(flows.deletedAt))
+		.orderBy(asc(flows.name), asc(flows.id))
+		.all()
+		.map(summaryOf);
 }
 
 /** Every flow with its latest run, for the list. */
@@ -62,7 +77,7 @@ export function flowStarts(db: Db, flowId: string): FlowStarts | null {
 	const row = db
 		.select({ nextRunAt: flows.nextRunAt, sealed: flows.webhookSealed })
 		.from(flows)
-		.where(eq(flows.id, flowId))
+		.where(kept(flowId))
 		.get();
 	return row ? { nextRunAt: row.nextRunAt, hasSecret: row.sealed !== null } : null;
 }
@@ -78,8 +93,63 @@ function versionOf(db: Db, flowId: string, version: number): FlowDefinition {
 }
 
 export function getFlow(db: Db, flowId: string): Flow | null {
-	const row = db.select().from(flows).where(eq(flows.id, flowId)).get();
+	const row = db.select().from(flows).where(kept(flowId)).get();
 	return row ? { ...summaryOf(row), definition: versionOf(db, row.id, row.version) } : null;
+}
+
+/** What is left of a deleted flow; null for one that is there or never was. */
+export function getDeletedFlow(db: Db, flowId: string): DeletedFlow | null {
+	const row = db
+		.select({ id: flows.id, name: flows.name, deletedAt: flows.deletedAt })
+		.from(flows)
+		.where(eq(flows.id, flowId))
+		.get();
+	return row && row.deletedAt !== null ? { ...row, deletedAt: row.deletedAt } : null;
+}
+
+/** The deleted flows that ran, the last deleted first: what leads to their runs. */
+export function listDeletedFlows(db: Db): DeletedFlow[] {
+	return db
+		.selectDistinct({ id: flows.id, name: flows.name, deletedAt: flows.deletedAt })
+		.from(flows)
+		.innerJoin(flowRuns, eq(flowRuns.flowId, flows.id))
+		.where(isNotNull(flows.deletedAt))
+		.orderBy(desc(flows.deletedAt), asc(flows.id))
+		.limit(FLOW_LIMITS.perWorkspace)
+		.all()
+		.map((flow) => ({ ...flow, deletedAt: flow.deletedAt as number }));
+}
+
+/**
+ * Deletes a flow: nothing starts it from then on, and its webhook's secret is gone. Its runs stay
+ * as they were, under its name. Refused while one has not ended, since that one goes on.
+ */
+export function deleteFlow(db: Db, flowId: string, now: number): FlowSummary | FlowDeletion {
+	const flow = getFlow(db, flowId);
+	if (!flow) return { ...refused("There is no such flow", "missing"), runs: [] };
+	const open = db
+		.select({ id: flowRuns.id })
+		.from(flowRuns)
+		.where(and(eq(flowRuns.flowId, flowId), inArray(flowRuns.state, [...OPEN])))
+		.all();
+	if (open.length > 0) {
+		const message =
+			open.length === 1
+				? "A run of this flow has not ended. Stop it first"
+				: `${open.length} runs of this flow have not ended. Stop them first`;
+		return { ...refused(message, "open"), runs: open.map(({ id }) => id) };
+	}
+	db.update(flows)
+		.set({ deletedAt: now, enabled: false, webhookSealed: null, nextRunAt: null })
+		.where(eq(flows.id, flowId))
+		.run();
+	const { definition: _, ...summary } = flow;
+	return summary;
+}
+
+/** Why a flow was not deleted, with its runs that have not ended. */
+export interface FlowDeletion extends FlowRefusal {
+	runs: string[];
 }
 
 /** A new flow, off; or a new version of one, when its definition changed. */
@@ -89,7 +159,7 @@ export function saveFlow(db: Db, input: unknown, by: string, now: number): Flow 
 	let flowId = id;
 	let version = 1;
 	if (flowId === undefined) {
-		const held = db.select({ n: count() }).from(flows).get()?.n ?? 0;
+		const held = db.select({ n: count() }).from(flows).where(isNull(flows.deletedAt)).get()?.n ?? 0;
 		if (held >= FLOW_LIMITS.perWorkspace) {
 			return refused(`A workspace has at most ${FLOW_LIMITS.perWorkspace} flows`);
 		}
@@ -125,7 +195,7 @@ export function saveFlow(db: Db, input: unknown, by: string, now: number): Flow 
 }
 
 export function setFlowEnabled(db: Db, flowId: string, enabled: boolean, now: number): Flow | null {
-	db.update(flows).set({ enabled, updatedAt: now }).where(eq(flows.id, flowId)).run();
+	db.update(flows).set({ enabled, updatedAt: now }).where(kept(flowId)).run();
 	planFlow(db, flowId, now);
 	return getFlow(db, flowId);
 }
@@ -193,7 +263,7 @@ export function flowWebhook(db: Db, flowId: string): { sealed: string | null } |
 }
 
 export function setFlowWebhookSecret(db: Db, flowId: string, sealed: string): void {
-	db.update(flows).set({ webhookSealed: sealed }).where(eq(flows.id, flowId)).run();
+	db.update(flows).set({ webhookSealed: sealed }).where(kept(flowId)).run();
 }
 
 const runColumns = {
@@ -369,6 +439,25 @@ export function endFlowRun(
 		.set({ state: "failed", endedAt: now })
 		.where(and(eq(flowSteps.runId, runId), inArray(flowSteps.state, ["running", "waiting"])))
 		.run();
+}
+
+/**
+ * Ends a run because a person said so, and returns it. The step under way stops where it is: what
+ * it sent already stays sent. The engine finds the run ended and goes no further.
+ */
+export function stopFlowRun(db: Db, runId: string, now: number): FlowRunDetail | FlowRefusal {
+	if (!getFlowRun(db, runId)) return refused("There is no such run", "missing");
+	if (!isOpen(db, runId)) return refused("The run has ended already");
+	db.update(flowSteps)
+		.set({ state: "stopped", endedAt: now, error: "The run was stopped here" })
+		.where(and(eq(flowSteps.runId, runId), inArray(flowSteps.state, ["running", "waiting"])))
+		.run();
+	db.update(flowApprovals)
+		.set({ state: "expired" })
+		.where(and(eq(flowApprovals.runId, runId), eq(flowApprovals.state, "pending")))
+		.run();
+	endFlowRun(db, runId, "stopped", now);
+	return getFlowRun(db, runId) as FlowRunDetail;
 }
 
 const approvalAt = (runId: string, stepId: string) =>

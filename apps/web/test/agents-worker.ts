@@ -231,6 +231,7 @@ export interface RegistryStub {
 	saveFlow(input: FlowSave, by: string): Promise<Flow>;
 	getFlow(flowId: string): Promise<Flow | null>;
 	setFlowEnabled(flowId: string, enabled: boolean): Promise<Flow | null>;
+	deleteFlow(flowId: string): Promise<unknown>;
 	startFlowRun(flowId: string, input: FlowStart): Promise<FlowRunDetail>;
 	getFlowRun(runId: string): Promise<FlowRunDetail | null>;
 	beginFlowStep(runId: string, stepId: string): Promise<boolean>;

@@ -631,6 +631,13 @@
       "when": 1798863738847,
       "tag": "0089_talented_bulldozer",
       "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "6",
+      "when": 1798874698866,
+      "tag": "0090_steep_sentinels",
+      "breakpoints": true
     }
   ]
 }

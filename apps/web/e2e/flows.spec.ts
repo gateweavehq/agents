@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { startWorkspace, waitForHydration } from "./helpers";
+import { startWorkspace, waitForAnimations, waitForHydration } from "./helpers";
 
 test.setTimeout(120_000);
 
@@ -99,4 +99,120 @@ test("a run waits for a person, shows what an answer does, and goes on with it",
 	await expect(page.getByRole("listitem").filter({ hasText: "Two answers" })).toContainText(
 		"Stopped",
 	);
+});
+
+test("leaving with changes that were not saved asks first", async ({ page }) => {
+	const { slug } = await startWorkspace(page);
+	await page.goto(`/${slug}/flows`);
+	await waitForHydration(page);
+	await page.getByRole("main").getByRole("link", { name: "New flow" }).click();
+	const name = page.getByLabel("Name", { exact: true });
+	const back = page.locator("header").getByRole("link", { name: "Flows", exact: true });
+	const question = page.getByRole("dialog", { name: "Leave without saving?" });
+
+	// Nothing was written yet, or it was taken back: nothing to ask.
+	await name.fill("Pause");
+	await name.fill("");
+	await back.click();
+	await expect(page).toHaveURL(new RegExp(`/${slug}/flows$`));
+
+	await page.getByRole("main").getByRole("link", { name: "New flow" }).click();
+	await name.fill("Pause");
+	await back.press("Enter");
+	await expect(question).toBeVisible();
+	await waitForAnimations(question);
+	await accessible(page, "leaving");
+	await question.getByRole("button", { name: "Cancel" }).press("Enter");
+	await expect(question).toBeHidden();
+	await expect(name).toHaveValue("Pause");
+	// The browser's own way back asks too, and so does a ready flow, which would take its place.
+	await page.goBack();
+	await expect(question).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(name).toHaveValue("Pause");
+	await page.getByRole("link", { name: "Weekly summary" }).click();
+	await expect(question).toBeVisible();
+	await page.keyboard.press("Escape");
+	// Closing the tab asks in the browser's words.
+	let asked = "";
+	page.once("dialog", async (dialog) => {
+		asked = dialog.type();
+		await dialog.dismiss();
+	});
+	await page.close({ runBeforeUnload: true });
+	await expect.poll(() => asked).toBe("beforeunload");
+
+	// Saving is not leaving, and a saved flow can be left.
+	await addStep(page, "Wait a while");
+	await page.getByRole("button", { name: "Create flow" }).click();
+	await expect(page.getByRole("heading", { name: "Pause" })).toBeVisible();
+	await page.getByRole("button", { name: "Turn on" }).click();
+	const start = page.getByRole("button", { name: "Start now" });
+	await expect(start).toBeEnabled();
+	await name.fill("A longer pause");
+	await expect(start).toBeDisabled();
+	await page.getByRole("button", { name: "Save", exact: true }).click();
+	await expect(page.getByRole("heading", { name: "A longer pause" })).toBeVisible();
+	await expect(name).toHaveValue("A longer pause");
+	await expect(start).toBeEnabled();
+	await name.fill("Another");
+	await back.click();
+	await question.getByRole("button", { name: "Leave" }).click();
+	await expect(page).toHaveURL(new RegExp(`/${slug}/flows$`));
+	await expect(page.getByRole("link", { name: /A longer pause/ })).toBeVisible();
+});
+
+test("a run is stopped, and its flow deleted with the runs still to read", async ({ page }) => {
+	const { slug } = await startWorkspace(page);
+	await page.goto(`/${slug}/flows/new`);
+	await waitForHydration(page);
+	await page.getByLabel("Name", { exact: true }).fill("Long pause");
+	await addStep(page, "Wait a while");
+	await page.getByRole("button", { name: "Create flow" }).click();
+	await page.getByRole("button", { name: "Turn on" }).click();
+	const state = page.locator("header");
+
+	await page.getByRole("button", { name: "Start now" }).click();
+	await expect(state.getByText("Waiting")).toBeVisible({ timeout: 20_000 });
+	await page.getByRole("button", { name: "Stop", exact: true }).click();
+	const stop = page.getByRole("dialog", { name: "Stop this run?" });
+	await waitForAnimations(stop);
+	await accessible(page, "stopping");
+	await stop.getByRole("button", { name: "Stop the run" }).click();
+	await expect(state.getByText("Stopped")).toBeVisible();
+	await expect(page.getByText("The run was stopped here")).toBeVisible();
+	await expect(page.getByRole("button", { name: "Stop", exact: true })).toHaveCount(0);
+
+	await page.getByRole("link", { name: "Long pause" }).click();
+	await page.getByRole("button", { name: "Start now" }).click();
+	await expect(state.getByText("Waiting")).toBeVisible({ timeout: 20_000 });
+	await page.getByRole("link", { name: "Long pause" }).click();
+	await page.getByRole("button", { name: "Delete", exact: true }).click();
+	await page.getByRole("button", { name: "Delete flow" }).click();
+	const inTheWay = page.getByRole("dialog", { name: "A run has not ended" });
+	await expect(inTheWay).toBeVisible();
+	// The pointer still lies where the first question had its button.
+	await page.mouse.move(0, 0);
+	await waitForAnimations(inTheWay);
+	await accessible(page, "a run in the way");
+	// Changes that were not saved are no reason to keep a flow that is gone.
+	await inTheWay.getByRole("button", { name: "Cancel" }).click();
+	await page.getByLabel("Name", { exact: true }).fill("Changed");
+	await page.getByRole("button", { name: "Delete", exact: true }).click();
+	await page.getByRole("button", { name: "Delete flow" }).click();
+	await inTheWay.getByRole("button", { name: "Stop and delete" }).click();
+	await expect(page).toHaveURL(new RegExp(`/${slug}/flows$`));
+	await expect(page.getByText("Begin with a ready flow")).toBeVisible();
+
+	await page.getByText("Runs of deleted flows").click();
+	await page.getByRole("link", { name: /Long pause/ }).click();
+	await expect(page.getByText("Nothing starts it any more")).toBeVisible();
+	await accessible(page, "deleted");
+	await expect(page.getByRole("link", { name: /Started by/ })).toHaveCount(2);
+	await page
+		.getByRole("link", { name: /Started by/ })
+		.first()
+		.click();
+	await expect(page.getByRole("heading", { name: "Long pause" })).toBeVisible();
+	await expect(state.getByText("Stopped")).toBeVisible();
 });

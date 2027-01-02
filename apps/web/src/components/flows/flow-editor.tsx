@@ -1,5 +1,5 @@
 import { FLOW_LIMITS } from "@gateweave/agents-model";
-import { useHydrated } from "@tanstack/react-router";
+import { useBlocker, useHydrated } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { schedulePreview, timeZones } from "#/components/registry/triggers";
@@ -11,6 +11,7 @@ import {
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
 import { Input } from "#/components/ui/input";
+import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { formatInZone } from "#/lib/dates";
 import {
 	cleanFlow,
@@ -36,19 +37,23 @@ const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /**
  * A flow as a plain list of steps, each with its own short form. What is wrong stands beside its
- * field once the field was changed, and everywhere once someone tries to save.
+ * field once the field was changed, and everywhere once someone tries to save. Leaving the page
+ * with changes that were not saved asks first.
  */
 export function FlowEditor({
 	first,
 	choices,
 	saveLabel,
 	onSave,
+	onUnsaved,
 }: {
 	first: DraftFlow;
 	choices: FlowChoices;
 	saveLabel: string;
 	/** Saves it; its error is shown beside the button. */
 	onSave: (definition: DraftFlow) => Promise<void>;
+	/** Told whether there are changes that were not saved. */
+	onUnsaved?: (unsaved: boolean) => void;
 }) {
 	const [draft, setDraft] = useState(first);
 	const [saved, setSaved] = useState(first);
@@ -67,6 +72,17 @@ export function FlowEditor({
 	const problems = flowProblems(draft);
 	const shown = (key: string, message: string | undefined) =>
 		tried || touched.has(key) ? message : undefined;
+	// By what it says: a change that was taken back is none.
+	const unsaved = JSON.stringify(draft) !== JSON.stringify(saved);
+	useEffect(() => onUnsaved?.(unsaved), [onUnsaved, unsaved]);
+	const leaving = useBlocker({
+		shouldBlockFn: ({ current, next }) =>
+			next.pathname !== current.pathname ||
+			JSON.stringify(next.search) !== JSON.stringify(current.search),
+		enableBeforeUnload: unsaved,
+		disabled: !unsaved,
+		withResolver: true,
+	});
 
 	// After every change: a moved step's button left the page for a moment, and lost the focus.
 	useEffect(() => {
@@ -265,9 +281,19 @@ export function FlowEditor({
 						attention.
 					</p>
 				) : (
-					draft !== saved && <p className="text-sm text-muted-foreground">Not saved yet.</p>
+					unsaved && <p className="text-sm text-muted-foreground">Not saved yet.</p>
 				)}
 			</div>
+			{leaving.status === "blocked" && (
+				<ConfirmDialog
+					title="Leave without saving?"
+					confirmLabel="Leave"
+					onConfirm={leaving.proceed}
+					onClose={leaving.reset}
+				>
+					What you changed in this flow is lost.
+				</ConfirmDialog>
+			)}
 		</form>
 	);
 }
