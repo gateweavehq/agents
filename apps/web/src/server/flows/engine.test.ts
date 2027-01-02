@@ -1,8 +1,8 @@
 import type { FlowDefinition, FlowRunDetail } from "@gateweave/agents-model";
-import { flowDefinition } from "@gateweave/agents-model";
+import { FLOW_LIMITS, flowDefinition } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
 import { describe, expect, it } from "vitest";
-import { type DurableStep, type FlowRegistry, type Track, walkFlow } from "./engine";
+import { type Agents, type DurableStep, type FlowRegistry, type Track, walkFlow } from "./engine";
 import { type Network, sendFlowRequest } from "./http";
 
 const SECRET = "s3cret-value";
@@ -74,6 +74,8 @@ function registry(flow: FlowDefinition, answer: "approved" | "expired" = "approv
 			return { state: "pending", expiresAt: 1 } as never;
 		},
 		closeFlowApproval: () => ({ state: answer, decidedBy: "ada" }) as never,
+		admitFlowTask: () => ({ status: "refused", message: "No agent here" }),
+		getRun: () => null,
 		flowSecret: () => ({ value: SECRET }),
 		flowServer: () => ({ name: "Track" }) as never,
 	};
@@ -132,6 +134,137 @@ describe("a flow's walk", () => {
 		expect(ended.at(-1)).toEqual(["run", "stopped"]);
 		expect(asked[0]).toContain("https://api.example.com/items/a/../b");
 		expect(asked[0]).not.toContain(SECRET);
+	});
+});
+
+describe("a flow's agent step", () => {
+	const draft = {
+		id: "draft",
+		kind: "agent",
+		agentId: "agent-1",
+		prompt: "Write a note about {{input.title}}",
+	};
+	const use = { ...post, headers: [], body: '{"note":"{{steps.draft.text}}"}' };
+
+	/** A registry and its conversations, where a step has one run, as `admitFlowTask` keeps it. */
+	function agency(steps: object[], ends: object[], answer: string | null = "The note") {
+		const held = registry(definition(...steps));
+		const begun: string[] = [];
+		const looks = [...ends];
+		let started = false;
+		held.registry.admitFlowTask = () =>
+			started
+				? { status: "duplicate", runId: "agent-run-1" }
+				: { status: "start", conversationId: "conversation-1" };
+		held.registry.getRun = () =>
+			({ conversationId: "conversation-1", error: null, ...looks.shift() }) as never;
+		const agents: Agents = {
+			begin: async (_conversation, message) => {
+				begun.push(message);
+				started = true;
+				return { runId: "agent-run-1" };
+			},
+			answer: async () => answer,
+		};
+		return { ...held, agents, begun };
+	}
+	const running = { status: "running" };
+
+	it("waits asleep for its run, and hands the answer on", async () => {
+		const made = agency([draft, use], [running, running, { status: "succeeded" }]);
+		const net = network(() => new Response("ok"));
+		const walk = durable();
+		await walkFlow("run-1", walk.step, made.registry, net.network, undefined, made.agents);
+		expect(walk.slept).toEqual(["wait for draft 1", "wait for draft 2", "wait for draft 3"]);
+		expect(made.ended[0]).toEqual([
+			"draft",
+			"succeeded",
+			'{"text":"The note","runId":"agent-run-1"}',
+			undefined,
+		]);
+		expect(net.calls[0]?.init.body).toBe('{"note":"The note"}');
+		expect(made.begun).toHaveLength(1);
+		expect(made.begun[0]).toContain("Write a note about [data: input.title]");
+	});
+
+	it("begins one run over a restart, and over an answer lost on the way", async () => {
+		const made = agency([draft], [running, { status: "succeeded" }]);
+		const first = durable(undefined, "record draft");
+		await expect(
+			walkFlow("run-1", first.step, made.registry, undefined, undefined, made.agents),
+		).rejects.toThrow(Crash);
+		// The start happened, and Workflows never heard of it.
+		first.kept.delete("start draft");
+		await walkFlow(
+			"run-1",
+			durable(first.kept).step,
+			made.registry,
+			undefined,
+			undefined,
+			made.agents,
+		);
+		expect(made.begun).toHaveLength(1);
+		expect(made.ended.at(-1)).toEqual(["run", "succeeded"]);
+	});
+
+	it.each([
+		[{ status: "failed", error: "The model refused the key" }, "The model refused the key"],
+		[{ status: "stopped" }, "The agent's run was stopped"],
+		[{ status: "interrupted" }, "The agent's run was cut short"],
+		[{ status: "succeeded", conversationId: null }, "The agent's answer was deleted"],
+	])("fails with a reason when its run ended as %o", async (end, reason) => {
+		const made = agency([draft, use], [end]);
+		const net = network(() => new Response("ok"));
+		await walkFlow("run-1", durable().step, made.registry, net.network, undefined, made.agents);
+		expect(made.ended).toEqual([
+			["draft", "failed", '{"runId":"agent-run-1"}', reason],
+			["run", "failed"],
+		]);
+		expect(net.calls).toEqual([]);
+	});
+
+	it("fails with the reason a run was not begun for", async () => {
+		const closed = agency([draft], []);
+		closed.registry.admitFlowTask = () => ({ status: "limited", retryAfter: 9, message: "Later" });
+		await walkFlow("run-1", durable().step, closed.registry, undefined, undefined, closed.agents);
+		expect(closed.ended[0]).toEqual(["draft", "failed", undefined, "Later"]);
+		expect(closed.begun).toEqual([]);
+
+		const paused = agency([draft], []);
+		paused.agents.begin = async () => ({ runId: null, error: "This agent is paused" });
+		await walkFlow("run-1", durable().step, paused.registry, undefined, undefined, paused.agents);
+		expect(paused.ended[0]).toEqual(["draft", "failed", undefined, "This agent is paused"]);
+	});
+
+	it("gives up on a run that never ends", async () => {
+		const made = agency([draft], Array(500).fill(running));
+		const walk = durable();
+		await walkFlow("run-1", walk.step, made.registry, undefined, undefined, made.agents);
+		expect(walk.slept.length).toBeLessThan(60);
+		expect(made.ended[0]?.[3]).toBe("The agent's run did not end in time");
+	});
+
+	it("keeps so much of a long answer, and says it was cut", async () => {
+		const long = "x".repeat(FLOW_LIMITS.agentAnswer + 1);
+		const made = agency([draft], [{ status: "succeeded" }], long);
+		await walkFlow("run-1", durable().step, made.registry, undefined, undefined, made.agents);
+		const kept = JSON.parse(String(made.ended[0]?.[2]));
+		expect(kept.text).toHaveLength(FLOW_LIMITS.agentAnswer);
+		expect(kept.cut).toBe(true);
+	});
+
+	it("is told no secret an answer repeated, however it was written", async () => {
+		const secret = 'pa"ss/word';
+		const ask = { ...draft, prompt: "Read {{steps.send.body}}" };
+		const made = agency([post, ask], [{ status: "succeeded" }]);
+		made.registry.flowSecret = () => ({ value: secret });
+		const net = network(
+			() =>
+				new Response(`${secret} ${JSON.stringify({ secret })} ?k=${encodeURIComponent(secret)}`),
+		);
+		await walkFlow("run-1", durable().step, made.registry, net.network, undefined, made.agents);
+		expect(made.begun[0]).toContain("[secret]");
+		expect(made.begun[0]).not.toMatch(/ss(\/|%2F)word/);
 	});
 });
 
