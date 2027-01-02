@@ -271,6 +271,11 @@ describe("memory on the Memory page", () => {
 			storage.sql.exec("DROP TABLE check_receipts");
 			storage.sql.exec("DROP TABLE check_turns");
 			storage.sql.exec("ALTER TABLE runs DROP COLUMN check_start");
+			storage.sql.exec("DROP TABLE flow_approvals");
+			storage.sql.exec("DROP TABLE flow_steps");
+			storage.sql.exec("DROP TABLE flow_runs");
+			storage.sql.exec("DROP TABLE flow_versions");
+			storage.sql.exec("DROP TABLE flows");
 			storage.sql.exec("DROP TABLE code_readers");
 			storage.sql.exec("ALTER TABLE repositories DROP COLUMN code_readable_at");
 			storage.sql.exec("ALTER TABLE repositories DROP COLUMN code_readable_by");
@@ -998,6 +1003,17 @@ describe("memory on the Memory page", () => {
 				),
 			),
 		).toBe("That repository is not in the workspace");
+
+		// Nor about one that has left it.
+		await stub.removeAgent(scout);
+		await stub.reconcileInstallation("100", []);
+		for (const [scope, scopeId, message] of [
+			["agent", scout, "That agent is not in the workspace"],
+			["repository", site, "That repository is not in the workspace"],
+		] as const) {
+			const late = { text: "Nothing.", kind: "fact", scope, scopeId } as const;
+			expect(refusal(await stub.addMemory(late, ADA))).toBe(message);
+		}
 	});
 
 	it("edits a memory's text in the index too, and says who edited it", async () => {
@@ -1033,11 +1049,17 @@ describe("memory on the Memory page", () => {
 			{ text: "Ada wants short answers.", kind: "preference", scope: "person", scopeId: ADA },
 			GRACE,
 		);
+		// What is about someone else stays.
+		await stub.addMemory(
+			{ text: "Grace wants long answers.", kind: "preference", scope: "person", scopeId: GRACE },
+			ADA,
+		);
 		await stub.addMemory({ text: "The API is written in Rust.", kind: "fact" }, ADA);
 		await stub.forgetPerson(ADA);
+		const kept = ["Grace wants long answers.", "The API is written in Rust."];
 		const left = await stub.listMemories({});
-		expect(left.memories.map((memory) => memory.text)).toEqual(["The API is written in Rust."]);
-		expect(await indexed(stub)).toEqual(["The API is written in Rust."]);
+		expect(left.memories.map((memory) => memory.text).sort()).toEqual(kept);
+		expect((await indexed(stub)).toSorted()).toEqual(kept);
 	});
 
 	it("removes what agents noted in someone's runs when their account goes, whatever it is about", async () => {

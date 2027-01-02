@@ -15,6 +15,7 @@
 		"WORKERS_AI_TOKEN": "workers-ai-test-token-not-a-real-one",
 		"CLOUDFLARE_ACCOUNT_ID": "0123456789abcdef0123456789abcdef",
 		"SANDBOX_TURN_COST": "0.01",
+		"FLOWS": "1",
 		"BETTER_AUTH_URL": "http://localhost:4720",
 		"AGENTS_RELEASE_LINKS": "[{\"tag\":\"v0.0.0-agt257-a\",\"sourceId\":\"source-a\",\"secretSlot\":\"a\"},{\"tag\":\"v0.0.0-agt257-b\",\"sourceId\":\"source-b\",\"secretSlot\":\"b\"}]",
 		"AGENTS_RELEASE_LINK_KEY_A": "gws_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",

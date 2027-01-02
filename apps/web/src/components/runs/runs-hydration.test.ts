@@ -88,6 +88,7 @@ async function loadRoute(hydration?: { data: PageData; observe: () => void }) {
 			legal: undefined,
 			demo: false,
 			exportEnabled: false,
+			flows: false,
 			demoCreatedAt: undefined,
 		},
 		children: createElement(Outlet),

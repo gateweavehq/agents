@@ -130,6 +130,7 @@ async function viewerOf(slug: string) {
 }
 
 function named(run: TotaledRun, names: Map<string, string>): RunEntry {
+	if (run.flowName !== undefined) return { ...run, startedByName: `${run.flowName} (flow)` };
 	if (triggerOf(run.startedBy) !== null) {
 		const name = run.triggerName === null ? DELETED_TRIGGER : `${run.triggerName} (trigger)`;
 		return { ...run, startedByName: name };

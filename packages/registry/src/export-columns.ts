@@ -234,4 +234,9 @@ export const LEFT_OUT_TABLES: Record<string, string> = {
 	check_continuation_opt_ins: "bound to this registry and connection",
 	check_receipts: "webhook receipts",
 	check_turns: "counts",
+	flows: "a pilot that is off, not in the export yet",
+	flow_versions: "a pilot that is off, not in the export yet",
+	flow_runs: "run history, for a full copy",
+	flow_steps: "run history, for a full copy",
+	flow_approvals: "run history, for a full copy",
 };

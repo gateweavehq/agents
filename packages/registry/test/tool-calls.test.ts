@@ -1,5 +1,8 @@
 import { env } from "cloudflare:workers";
+import { TOOL_CALLS_PER_PAGE } from "@gateweave/agents-model";
 import { describe, expect, it } from "vitest";
+// Loads the registry before the tests. Otherwise the first test waits for it, on its own time limit.
+import "./worker";
 
 const registry = () => env.REGISTRY.getByName(crypto.randomUUID());
 
@@ -41,7 +44,15 @@ describe("tool calls", () => {
 	it("records calls idempotently and lists them newest first with their agent", async () => {
 		const { stub, runId, agent } = await turn(ADA);
 		const first = call({ startedAt: 1000, endedAt: 1010 });
-		const second = call({ server: "docs", tool: "lookup", startedAt: 2000, endedAt: 2100 });
+		const second = call({
+			server: "docs",
+			tool: "lookup",
+			step: 3,
+			startedAt: 2000,
+			endedAt: 2100,
+			ruleId: "rule-1",
+			ruleEffect: "allow",
+		});
 		expect(await stub.recordToolCalls(runId, [first, second, first])).toBe(true);
 
 		expect(await stub.listToolCalls()).toEqual([
@@ -128,17 +139,29 @@ describe("tool calls", () => {
 
 	it("pages with a cursor and exports the same visible rows", async () => {
 		const { stub, runId } = await turn(ADA);
-		const older = call({ startedAt: 1000, endedAt: 1001 });
-		const newer = call({ startedAt: 2000, endedAt: 2001 });
-		await stub.recordToolCalls(runId, [older, newer]);
+		// Many start in the same millisecond, so a page ends between two that only their ids order.
+		const calls = Array.from({ length: TOOL_CALLS_PER_PAGE + 10 }, (_, index) =>
+			call({ startedAt: 1000 + (index % 2), endedAt: 2000, status: index ? "ok" : "error" }),
+		);
+		await stub.recordToolCalls(runId, calls);
+		const newestFirst = calls
+			.toSorted((a, b) => b.startedAt - a.startedAt || (a.id < b.id ? 1 : -1))
+			.map(({ id }) => id);
 
-		expect(
-			await stub.listToolCalls({
-				filter: { before: { startedAt: newer.startedAt, id: newer.id } },
-			}),
-		).toEqual([expect.objectContaining({ id: older.id })]);
+		const first = await stub.listToolCalls();
+		expect(first.map(({ id }) => id)).toEqual(newestFirst.slice(0, TOOL_CALLS_PER_PAGE));
+		const last = first.at(-1);
+		if (!last) throw new Error("The first page is empty");
+		const rest = await stub.listToolCalls({
+			filter: { before: { startedAt: last.startedAt, id: last.id } },
+		});
+		expect(rest.map(({ id }) => id)).toEqual(newestFirst.slice(TOOL_CALLS_PER_PAGE));
+
 		const exported = await stub.exportToolCalls({});
-		expect(exported.map((each) => each.id)).toEqual([newer.id, older.id]);
+		expect(exported.map(({ id }) => id)).toEqual(newestFirst);
+		expect(await stub.exportToolCalls({ filter: { status: "error" } })).toEqual([
+			expect.objectContaining({ id: calls[0]?.id }),
+		]);
 		expect(await stub.exportToolCalls({ startedBy: GRACE })).toEqual([]);
 	});
 

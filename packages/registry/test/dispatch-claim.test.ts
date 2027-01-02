@@ -152,7 +152,13 @@ describe("DispatchClaimStore (inactive, KV-only, no migration)", () => {
 		for (const key of storage.map.keys()) {
 			expect(key).not.toContain("session");
 		}
-		expect(Object.keys(binding())).not.toContain("sessionId");
+		// The receipt is the binding as it was claimed, and nothing beside it.
+		expect(s.read(binding())).toEqual({
+			binding: binding(),
+			state: "attempted",
+			attemptedAt: NOW,
+			updatedAt: NOW,
+		});
 	});
 
 	it("claim compares the exact revision inside the transaction: stale revision rejected", () => {

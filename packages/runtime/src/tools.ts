@@ -541,6 +541,65 @@ export async function checkTrackAgent(
 	}
 }
 
+/** The Track tools a flow's issue steps call. */
+export type TrackWriteTool = "create_issue" | "update_issue" | "add_comment";
+
+const trackWritten = v.looseObject({
+	key: v.optional(v.string()),
+	url: v.optional(v.string()),
+	proposed: v.optional(v.unknown()),
+});
+
+export type TrackCallResult =
+	| { result: v.InferOutput<typeof trackWritten> }
+	/** Why asking again would not help, in words for a person. */
+	| { refused: string };
+
+/**
+ * Calls one writing tool of a Gateweave Track server for a flow's step, in the one workspace its
+ * key reaches. The key goes to Track's own address alone. Throws when Track was not reached or did
+ * not answer, which says nothing about whether it did what was asked.
+ */
+export async function callTrackTool(
+	server: TurnMcpServer,
+	tool: TrackWriteTool,
+	args: Record<string, string>,
+): Promise<TrackCallResult> {
+	if ("problem" in server) return { refused: server.problem };
+	if (server.transport === "stdio" || !exactTrackDestination(server.url)) {
+		return { refused: `${server.name} is not Gateweave Track's MCP server` };
+	}
+	if (server.tools && !server.tools.includes(tool)) {
+		return { refused: `${server.name} does not allow ${tool}` };
+	}
+	const { options } = timeLimit();
+	let opened: Awaited<ReturnType<typeof openClient>> | undefined;
+	try {
+		opened = await openClient(server, options);
+		const listed = v.safeParse(
+			trackWorkspaces,
+			(await opened.client.callTool({ name: "list_workspaces", arguments: {}, options }))
+				.structuredContent,
+		);
+		const [only, ...others] = listed.success ? listed.output.workspaces : [];
+		if (!only || others.length > 0) return { refused: "Its key does not reach one workspace" };
+		const answer = await opened.client.callTool({
+			name: tool,
+			arguments: { workspace: only.slug, ...args },
+			options,
+		});
+		if (answer.isError) {
+			const [first] = Array.isArray(answer.content) ? answer.content : [];
+			const said = first && "text" in first ? String(first.text) : "";
+			return { refused: `Track refused ${tool}: ${said}`.slice(0, 500) };
+		}
+		const written = v.safeParse(trackWritten, answer.structuredContent);
+		return { result: written.success ? written.output : {} };
+	} finally {
+		await opened?.client.close().catch(() => {});
+	}
+}
+
 /**
  * How long a local command has to start and list its tools: the sandbox may have to start, and
  * `npx` or `uvx` to download the server, first.
@@ -664,8 +723,8 @@ function isAgentKeyBearer(value: string | null): boolean {
 	return v.is(trackAgentKey, value.slice("Bearer ".length));
 }
 
-/** The one address the header may travel to: HTTPS, this host and path, no port or userinfo. */
-function exactTrackDestination(raw: string): boolean {
+/** Track's one MCP address: HTTPS, this host and path, no port or userinfo. */
+export function exactTrackDestination(raw: string): boolean {
 	try {
 		return new URL(raw).href === TRACK_MCP_URL;
 	} catch {

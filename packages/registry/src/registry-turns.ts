@@ -54,7 +54,7 @@ import {
 import { textAtMost } from "./inline-checks";
 import { mailDraftScope } from "./mail-ingress";
 import { agentServers, turnServers } from "./mcp-servers";
-import { outsideTaskOf, settleOutsideTask } from "./outside-tasks";
+import { flowPromptOf, outsideTaskOf, settleOutsideTask } from "./outside-tasks";
 import {
 	failReview,
 	retryReview,
@@ -919,9 +919,8 @@ export class RegistryTurns {
 		const { startedBy } = parties;
 		const turn = this.#write(() => {
 			// A retry may have taken the task over while the key was opened.
-			if (!outsideTaskOf(this.#db, conversation)) {
-				return refused("This task has had its run already");
-			}
+			const task = outsideTaskOf(this.#db, conversation);
+			if (!task) return refused("This task has had its run already");
 			if (agentPause(this.#db, plan.agent.agentId)) {
 				settleOutsideTask(this.#db, conversation, { error: PAUSED_AGENT });
 				return refused(PAUSED_AGENT);
@@ -956,7 +955,13 @@ export class RegistryTurns {
 			);
 			this.ctx.storage.kv.delete(admissionKey(runId));
 			settleOutsideTask(this.#db, conversation, { runId });
-			return publicTurn(prepared, runId);
+			// A flow's author wrote its step's prompt, so its own words are trusted as a trigger's are.
+			const triggerPrompt = flowPromptOf(this.#db, task);
+			return publicTurn(
+				prepared,
+				runId,
+				triggerPrompt === null ? {} : { origin: "trigger", triggerPrompt },
+			);
 		});
 		if (!("status" in turn)) await this.#scheduleAlarm();
 		return turn;

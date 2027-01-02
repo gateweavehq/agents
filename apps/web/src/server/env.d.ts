@@ -184,6 +184,8 @@ declare namespace Cloudflare {
 		AGENTS_DEMO?: string;
 		/** Set to "1" to stop PostHog exports without removing the credentials. */
 		POSTHOG_DISABLED?: string;
+		/** `1` turns flows on. Never set in production. */
+		FLOWS?: string;
 		/**
 		 * `1` lets owners and admins download their workspace as a file, from its settings
 		 * (docs/workspace-export.md). Off when unset.

@@ -9,11 +9,15 @@
  *
  * A task's `requestId` names it for its client: a retry with the same id finds the run it began,
  * or is told it is still starting, and starts nothing twice.
+ *
+ * A flow's agent step is such a task too (`admitFlowTask`), asked by the flow and named by its run
+ * and step: however often the step is tried, it has one run.
  */
-import { OUTSIDE_TASK_LIMITS } from "@gateweave/agents-model";
+import { OUTSIDE_TASK_LIMITS, triggerOf, triggerStarter } from "@gateweave/agents-model";
 import { and, count, eq, gte, inArray, isNull, min, or } from "drizzle-orm";
 import { TITLE_LENGTH } from "./conversations";
 import { agentDefinitions, agents, conversations, outsideTasks, runs } from "./db/schema";
+import { getFlowRun } from "./flows";
 import type { Db } from "./state";
 import { targetRefusal } from "./triggers";
 
@@ -54,8 +58,68 @@ export function admitOutsideTask(
 		};
 	}
 	if (!found) return { status: "refused", message: "There is no such agent" };
-	const agent = found;
-	const askedVia = input.askedVia ?? "";
+	return admitTask(
+		db,
+		{ ...input, agentId: found.id, askedVia: input.askedVia ?? "" },
+		found.outsideTasks
+			? null
+			: 'That agent does not allow tasks from outside. A workspace owner or admin can turn on "Tasks from MCP clients" in the agent\'s settings.',
+		now,
+	);
+}
+
+/** What a flow's tasks came through, where an MCP client's have its OAuth client. */
+const FLOW_VIA = "flow";
+
+/**
+ * Admits the run of a flow's agent step, under the limits of any task of its agent. The agent
+ * needs no leave for tasks from outside, as an owner or admin of this workspace chose it in the
+ * flow. The run is the flow's, as a trigger's runs are the trigger's.
+ */
+export function admitFlowTask(
+	db: Db,
+	flowRunId: string,
+	stepId: string,
+	task: string,
+	now: number,
+): OutsideAdmission {
+	const run = getFlowRun(db, flowRunId);
+	const step = run?.definition.steps.find((each) => each.id === stepId);
+	const state = run?.steps.find((each) => each.stepId === stepId)?.state;
+	if (!run || run.endedAt !== null || step?.kind !== "agent" || state !== "running") {
+		return { status: "refused", message: "This step is not under way" };
+	}
+	const input = {
+		agentId: step.agentId,
+		requestId: `${flowRunId}:${stepId}`,
+		askedBy: triggerStarter(run.flowId),
+		askedVia: FLOW_VIA,
+		task,
+	};
+	return admitTask(db, input, null, now);
+}
+
+/** The prompt a flow's author wrote for the step a task is of; null for an MCP client's task. */
+export function flowPromptOf(
+	db: Db,
+	task: { askedBy: string; askedVia: string; requestId: string },
+): string | null {
+	// A person's id never reads as a trigger's, whatever their client is called.
+	if (task.askedVia !== FLOW_VIA || triggerOf(task.askedBy) === null) return null;
+	const [flowRunId = "", stepId] = task.requestId.split(":");
+	const step = getFlowRun(db, flowRunId)?.definition.steps.find((each) => each.id === stepId);
+	return step?.kind === "agent" ? step.prompt : null;
+}
+
+/** Admits a task for an agent; `closed` is why the agent takes none that is new. */
+function admitTask(
+	db: Db,
+	input: { agentId: string; requestId: string; askedBy: string; askedVia: string; task: string },
+	closed: string | null,
+	now: number,
+): OutsideAdmission {
+	const agent = { id: input.agentId };
+	const { askedVia } = input;
 	const earlier = taskOf(db, agent.id, input.askedBy, askedVia, input.requestId);
 	if (earlier) {
 		if (earlier.status === "started") {
@@ -91,13 +155,7 @@ export function admitOutsideTask(
 			return { status: "refused", message: earlier.error ?? "That task could not be started" };
 		}
 	}
-	if (!agent.outsideTasks) {
-		return {
-			status: "refused",
-			message:
-				'That agent does not allow tasks from outside. A workspace owner or admin can turn on "Tasks from MCP clients" in the agent\'s settings.',
-		};
-	}
+	if (closed !== null) return { status: "refused", message: closed };
 	const refusal = targetRefusal(db, { kind: "agent", agentId: agent.id });
 	if (refusal) return { status: "refused", message: refusal };
 	const limited = limitOf(db, agent.id, now);

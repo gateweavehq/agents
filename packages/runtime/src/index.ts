@@ -22,10 +22,14 @@ export {
 } from "./models";
 export { RunnerSandbox, SandboxOutbound } from "./sandbox";
 export {
+	callTrackTool,
 	checkMcpServer,
 	checkTrackAgent,
+	exactTrackDestination,
 	type OAuthProviders,
 	type TrackAgentIdentity,
+	type TrackCallResult,
+	type TrackWriteTool,
 } from "./tools";
 export { createTraceTables, recordPastRun, type Sql } from "./trace";
 export { listWorkersAiModels, type WorkersAiModels } from "./workers-ai";

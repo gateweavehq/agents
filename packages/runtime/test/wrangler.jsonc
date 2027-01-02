@@ -13,7 +13,8 @@
 		"SECRETS_KEY": "dGVzdC1vbmx5LXNlY3JldHMta2V5LXRlc3Qtb25seS0=",
 		"WORKERS_AI_TOKEN": "workers-ai-test-token-not-a-real-one",
 		"CLOUDFLARE_ACCOUNT_ID": "0123456789abcdef0123456789abcdef",
-		"GITHUB_APP_ID": "12345"
+		"GITHUB_APP_ID": "12345",
+		"FLOWS": "1"
 	},
 	// SANDBOX is a stand-in with files in memory: the tests have no containers.
 	"durable_objects": {

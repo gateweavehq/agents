@@ -2,13 +2,11 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { expect, test } from "./fixtures";
 import { signUp, unique, waitForHydration } from "./helpers";
+import { ROOT, STATE } from "./servers.ts";
 
 // "This server" on the account page, which only whoever runs the server sees. What the endpoints
 // refuse, and the rules for who may make an account, are in test/sign-up-allowlist.test.ts. These
-// never close sign-up, because every other test here signs up on the same server.
-
-const root = resolve(import.meta.dirname, "..");
-const state = resolve(root, ".wrangler", "e2e-state");
+// never close sign-up, because other tests sign up on the same server.
 
 /**
  * Makes this person the server's owner, as only a person with the database could. The running server
@@ -21,10 +19,10 @@ function makeOwner(email: string) {
 		done = spawnSync(
 			process.execPath,
 			[
-				resolve(root, "node_modules/wrangler/bin/wrangler.js"),
-				...["d1", "execute", "DB", "--local", "--persist-to", state, "--command", command],
+				resolve(ROOT, "node_modules/wrangler/bin/wrangler.js"),
+				...["d1", "execute", "DB", "--local", "--persist-to", STATE, "--command", command],
 			],
-			{ cwd: root, encoding: "utf8" },
+			{ cwd: ROOT, encoding: "utf8" },
 		);
 		if (done.status === 0) return;
 		Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500 + attempt * 300);

@@ -610,6 +610,27 @@
       "when": 1798764648784,
       "tag": "0086_motionless_madame_masque",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "6",
+      "when": 1798860603646,
+      "tag": "0087_lively_ares",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "6",
+      "when": 1798860980281,
+      "tag": "0088_orange_harpoon",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "6",
+      "when": 1798863738847,
+      "tag": "0089_talented_bulldozer",
+      "breakpoints": true
     }
   ]
 }
