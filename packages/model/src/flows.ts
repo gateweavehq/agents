@@ -368,6 +368,13 @@ export interface FlowSummary {
 	updatedAt: number;
 }
 
+/** What is left of a flow that was deleted: the name its runs keep. */
+export interface DeletedFlow {
+	id: string;
+	name: string;
+	deletedAt: number;
+}
+
 /** A flow as the list shows it. */
 export interface FlowEntry extends FlowSummary {
 	/** Its latest run; null when it never ran. */

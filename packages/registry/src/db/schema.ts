@@ -1536,6 +1536,8 @@ export const flows = sqliteTable("flows", {
 	webhookSealed: text("webhook_sealed"),
 	/** When a flow that is on and scheduled starts next. */
 	nextRunAt: integer("next_run_at"),
+	/** Set on a flow someone deleted: the row stays for the runs it had, and for nothing else. */
+	deletedAt: integer("deleted_at"),
 });
 
 /** A flow's definitions. A saved one never changes (a trigger in its migration refuses it). */

@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { GitHubError } from "@gateweave/agents-github";
 import type {
+	DeletedFlow,
 	Flow,
 	FlowApproval,
 	FlowDecision,
@@ -198,7 +199,7 @@ import {
 	exportPage,
 	startExport,
 } from "./export";
-import type { FlowRefusal, FlowStepEnd } from "./flows";
+import type { FlowDeletion, FlowRefusal, FlowStepEnd } from "./flows";
 import {
 	dueConversations,
 	nextDestroyAt,
@@ -285,7 +286,12 @@ import { outsideTask, triggerDelivery } from "./registry-do-checks";
 import { RegistryEnvironment } from "./registry-environment";
 import { RegistryEvaluations } from "./registry-evaluations";
 import { RegistryEvidenceStatus } from "./registry-evidence-status";
-import { type FlowDelivery, type KeepFlowRun, RegistryFlows } from "./registry-flows";
+import {
+	type FlowDelivery,
+	type KeepFlowRun,
+	RegistryFlows,
+	type StoppedFlowRun,
+} from "./registry-flows";
 import { RegistryGitLab } from "./registry-gitlab";
 import { registryKey } from "./registry-keys";
 import { RegistryLibrary } from "./registry-library";
@@ -2326,6 +2332,27 @@ export class RegistryDO extends DurableObject {
 		const flow = this.#flows.setFlowEnabled(flowId, enabled);
 		await this.#scheduleAlarm();
 		return flow;
+	}
+
+	getDeletedFlow(flowId: string): DeletedFlow | null {
+		return this.#flows.getDeletedFlow(flowId);
+	}
+
+	listDeletedFlows(): DeletedFlow[] {
+		return this.#flows.listDeletedFlows();
+	}
+
+	async deleteFlow(flowId: string): Promise<FlowSummary | FlowDeletion> {
+		const deleted = this.#flows.deleteFlow(flowId);
+		await this.#scheduleAlarm();
+		return deleted;
+	}
+
+	/** Ends a run for a person; the caller stops its instance and the conversations it names. */
+	async stopFlowRun(runId: string): Promise<StoppedFlowRun | FlowRefusal> {
+		const stopped = this.#flows.stopFlowRun(runId);
+		await this.#scheduleAlarm();
+		return stopped;
 	}
 
 	async startFlowRun(flowId: string, input: FlowStart): Promise<FlowRunDetail | FlowRefusal> {

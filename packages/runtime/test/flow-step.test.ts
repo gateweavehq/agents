@@ -95,6 +95,36 @@ describe("a flow's agent step", () => {
 		});
 	});
 
+	it("is stopped with the flow's run, and the agent's own run says so", async () => {
+		const { registry, run, conversation } = await atAgentStep();
+		const requests = fakeModel(() => anthropicStream("Thinking", { end: false }));
+		const { runId } = await conversation.outsideTurn(MESSAGE);
+		if (runId === null) throw new Error("No run began");
+		await vi.waitFor(() => expect(requests).toHaveLength(1));
+		const stopped = await registry.stopFlowRun(run.id);
+		if ("status" in stopped) throw new Error(stopped.message);
+		expect(stopped.conversations).toHaveLength(1);
+		await conversation.stopNestedTurn();
+		await vi.waitFor(async () =>
+			expect(await registry.getRun(runId)).toMatchObject({ status: "stopped" }),
+		);
+		expect(requests[0]?.signal?.aborted).toBe(true);
+	});
+
+	it("is stopped too when its run began that moment", async () => {
+		const { registry, conversation } = await atAgentStep();
+		const requests = fakeModel(() => anthropicStream("Too late"));
+		const [{ runId }] = await Promise.all([
+			conversation.outsideTurn(MESSAGE),
+			conversation.stopNestedTurn(),
+		]);
+		if (runId === null) throw new Error("No run began");
+		await vi.waitFor(async () =>
+			expect(await registry.getRun(runId)).toMatchObject({ status: "stopped" }),
+		);
+		expect(requests).toHaveLength(0);
+	});
+
 	it("begins no run of an agent that is paused", async () => {
 		const { registry, agent, conversation } = await atAgentStep();
 		await registry.pauseAgent(agent.id, "admin");
