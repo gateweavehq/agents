@@ -8,6 +8,20 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/agents/releases) carries the same
 notes. Publishing a release deploys it to Gateweave Cloud.
 
+## [0.49.14] - 2027-01-02
+
+- A flow step can ask an agent
+- Every browser test worker gets its own server
+- Let the checks run on Depot when CI_RUNNER says so
+- Load one browser for the browser tests
+- Pages for flows, their steps and their runs
+- Press Send in the chat tests as a person does
+- Run the packages' tests side by side
+- Stop a run, delete a flow, keep unsaved changes
+- Store flows, their versions and their runs
+- Tests that could not fail now notice broken access rules
+- The engine, off until FLOWS is set
+
 ## [0.49.13] - 2027-01-01
 
 - Search finds words in any order and with or without accents, in Ctrl K, the sign-up list and the tool calls.
