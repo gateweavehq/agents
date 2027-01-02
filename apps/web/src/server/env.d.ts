@@ -182,6 +182,8 @@ declare namespace Cloudflare {
 		 * sign-up. The demo Wrangler environment sets it; leave it unset everywhere else.
 		 */
 		AGENTS_DEMO?: string;
+		/** `1` turns flows on. Never set in production. */
+		FLOWS?: string;
 		/**
 		 * `1` lets owners and admins download their workspace as a file, from its settings
 		 * (docs/workspace-export.md). Off when unset.

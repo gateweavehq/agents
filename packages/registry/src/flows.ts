@@ -6,28 +6,45 @@
 import {
 	FLOW_LIMITS,
 	type Flow,
+	type FlowApproval,
 	type FlowDefinition,
 	type FlowRun,
 	type FlowRunDetail,
 	type FlowSummary,
+	flowDecision,
 	flowSave,
 	flowStart,
+	nextScheduledRun,
 } from "@gateweave/agents-model";
 import { zodParse } from "@gateweave/agents-model/schema";
-import { and, asc, count, desc, eq } from "drizzle-orm";
-import { flowRuns, flowSteps, flows, flowVersions } from "./db/schema";
+import { and, asc, count, desc, eq, inArray, isNotNull, lt, lte, min } from "drizzle-orm";
+import { flowApprovals, flowRuns, flowSteps, flows, flowVersions } from "./db/schema";
+import { bindSecret, secretSends } from "./environment";
 import type { Db } from "./state";
+
+const OPEN = ["queued", "running", "waiting"] as const;
 
 /** Why something was not done, as `message` for a person. */
 export interface FlowRefusal {
 	status: "refused";
 	message: string;
+	/** Set where a caller answers each reason its own way. */
+	code?: "missing" | "off" | "input" | "limit";
 }
 
-const refused = (message: string): FlowRefusal => ({ status: "refused", message });
+const refused = (message: string, code?: FlowRefusal["code"]): FlowRefusal => ({
+	status: "refused",
+	message,
+	...(code && { code }),
+});
+
+/** A flow's row without what only the server reads. */
+function summaryOf({ webhookSealed: _, nextRunAt: __, ...flow }: typeof flows.$inferSelect) {
+	return flow;
+}
 
 export function listFlows(db: Db): FlowSummary[] {
-	return db.select().from(flows).orderBy(asc(flows.name), asc(flows.id)).all();
+	return db.select().from(flows).orderBy(asc(flows.name), asc(flows.id)).all().map(summaryOf);
 }
 
 function versionOf(db: Db, flowId: string, version: number): FlowDefinition {
@@ -42,7 +59,7 @@ function versionOf(db: Db, flowId: string, version: number): FlowDefinition {
 
 export function getFlow(db: Db, flowId: string): Flow | null {
 	const row = db.select().from(flows).where(eq(flows.id, flowId)).get();
-	return row ? { ...row, definition: versionOf(db, row.id, row.version) } : null;
+	return row ? { ...summaryOf(row), definition: versionOf(db, row.id, row.version) } : null;
 }
 
 /** A new flow, off; or a new version of one, when its definition changed. */
@@ -83,12 +100,80 @@ export function saveFlow(db: Db, input: unknown, by: string, now: number): Flow 
 	db.insert(flowVersions)
 		.values({ flowId, version, definition, createdBy: by, createdAt: now })
 		.run();
+	planFlow(db, flowId, now);
 	return getFlow(db, flowId) as Flow;
 }
 
 export function setFlowEnabled(db: Db, flowId: string, enabled: boolean, now: number): Flow | null {
 	db.update(flows).set({ enabled, updatedAt: now }).where(eq(flows.id, flowId)).run();
+	planFlow(db, flowId, now);
 	return getFlow(db, flowId);
+}
+
+/** Notes when the flow's schedule starts it next; nothing for one that is off or has none. */
+function planFlow(db: Db, flowId: string, now: number): void {
+	const flow = getFlow(db, flowId);
+	if (!flow) return;
+	const { trigger } = flow.definition;
+	const nextRunAt =
+		flow.enabled && trigger.kind === "schedule" ? nextScheduledRun(trigger.schedule, now) : null;
+	db.update(flows).set({ nextRunAt }).where(eq(flows.id, flowId)).run();
+}
+
+export function nextFlowScheduleAt(db: Db): number | null {
+	return (
+		db
+			.select({ at: min(flows.nextRunAt) })
+			.from(flows)
+			.get()?.at ?? null
+	);
+}
+
+/**
+ * Starts the run of each schedule that is due, once for that time, and plans the next. Times
+ * missed while nothing ran are not made up. One over a limit is left out.
+ */
+export function startScheduledFlows(db: Db, now: number): string[] {
+	const due = db
+		.select({ id: flows.id, at: flows.nextRunAt })
+		.from(flows)
+		.where(and(isNotNull(flows.nextRunAt), lte(flows.nextRunAt, now)))
+		.all();
+	const started: string[] = [];
+	for (const { id, at } of due) {
+		const run = startFlowRun(db, id, { startedBy: "schedule", key: `schedule:${at}` }, now);
+		if (!("status" in run)) started.push(run.id);
+		planFlow(db, id, now);
+	}
+	return started;
+}
+
+/** The runs that have not ended and are old enough that their instance should be there. */
+export function openFlowRuns(db: Db, before: number): Pick<FlowRun, "id" | "state">[] {
+	return db
+		.select({ id: flowRuns.id, state: flowRuns.state })
+		.from(flowRuns)
+		.where(and(inArray(flowRuns.state, [...OPEN]), lt(flowRuns.startedAt, before)))
+		.all();
+}
+
+export function hasOpenFlowRuns(db: Db): boolean {
+	return openFlowRuns(db, Number.MAX_SAFE_INTEGER).length > 0;
+}
+
+export function flowWebhook(db: Db, flowId: string): { sealed: string | null } | null {
+	const flow = getFlow(db, flowId);
+	if (flow?.definition.trigger.kind !== "webhook") return null;
+	const row = db
+		.select({ sealed: flows.webhookSealed })
+		.from(flows)
+		.where(eq(flows.id, flowId))
+		.get();
+	return row ?? null;
+}
+
+export function setFlowWebhookSecret(db: Db, flowId: string, sealed: string): void {
+	db.update(flows).set({ webhookSealed: sealed }).where(eq(flows.id, flowId)).run();
 }
 
 const runColumns = {
@@ -156,10 +241,18 @@ export function startFlowRun(
 		if (made) return getFlowRun(db, made.id) as FlowRunDetail;
 	}
 	const flow = getFlow(db, flowId);
-	if (!flow) return refused("There is no such flow");
-	if (!flow.enabled) return refused("The flow is off");
+	if (!flow) return refused("There is no such flow", "missing");
+	if (!flow.enabled) return refused("The flow is off", "off");
 	const json = JSON.stringify(data ?? null) ?? "null";
-	if (json.length > FLOW_LIMITS.input) return refused("The input is too large");
+	if (json.length > FLOW_LIMITS.input) return refused("The input is too large", "input");
+	const open = db
+		.select({ n: count() })
+		.from(flowRuns)
+		.where(inArray(flowRuns.state, [...OPEN]))
+		.get()?.n;
+	if ((open ?? 0) >= FLOW_LIMITS.running) {
+		return refused(`A workspace runs at most ${FLOW_LIMITS.running} flows at once`, "limit");
+	}
 	const id = crypto.randomUUID();
 	db.insert(flowRuns)
 		.values({
@@ -178,4 +271,170 @@ export function startFlowRun(
 		db.insert(flowSteps).values({ runId: id, position, stepId: step.id, state: "pending" }).run();
 	}
 	return getFlowRun(db, id) as FlowRunDetail;
+}
+
+// What the engine records as it walks a run. Each call can be made again after a restart.
+
+function isOpen(db: Db, runId: string): boolean {
+	const row = db
+		.select({ state: flowRuns.state })
+		.from(flowRuns)
+		.where(eq(flowRuns.id, runId))
+		.get();
+	return !!row && (OPEN as readonly string[]).includes(row.state);
+}
+
+const stepAt = (runId: string, stepId: string) =>
+	and(eq(flowSteps.runId, runId), eq(flowSteps.stepId, stepId));
+
+/** False when the run has ended or has no such step: the engine then goes no further. */
+export function beginFlowStep(db: Db, runId: string, stepId: string, now: number): boolean {
+	if (!isOpen(db, runId)) return false;
+	const step = db.select().from(flowSteps).where(stepAt(runId, stepId)).get();
+	if (!step) return false;
+	db.update(flowSteps)
+		.set({ state: "running", startedAt: step.startedAt ?? now })
+		.where(and(stepAt(runId, stepId), inArray(flowSteps.state, ["pending", "running", "waiting"])))
+		.run();
+	db.update(flowRuns).set({ state: "running" }).where(eq(flowRuns.id, runId)).run();
+	return true;
+}
+
+export interface FlowStepEnd {
+	state: "succeeded" | "failed" | "stopped";
+	result?: string;
+	error?: string;
+}
+
+export function endFlowStep(
+	db: Db,
+	runId: string,
+	stepId: string,
+	{ state, result, error }: FlowStepEnd,
+	now: number,
+): void {
+	const tooLong = (result?.length ?? 0) > FLOW_LIMITS.result;
+	db.update(flowSteps)
+		.set({
+			state: tooLong ? "failed" : state,
+			endedAt: now,
+			result: tooLong ? null : (result ?? null),
+			error: tooLong ? "The result is too large" : (error?.slice(0, FLOW_LIMITS.error) ?? null),
+		})
+		.where(and(stepAt(runId, stepId), inArray(flowSteps.state, ["running", "waiting"])))
+		.run();
+}
+
+/** Ends the run once; the steps it did not reach are skipped. */
+export function endFlowRun(
+	db: Db,
+	runId: string,
+	state: "succeeded" | "failed" | "stopped",
+	now: number,
+): void {
+	if (!isOpen(db, runId)) return;
+	db.update(flowRuns).set({ state, endedAt: now }).where(eq(flowRuns.id, runId)).run();
+	db.update(flowSteps)
+		.set({ state: "skipped" })
+		.where(and(eq(flowSteps.runId, runId), eq(flowSteps.state, "pending")))
+		.run();
+	db.update(flowSteps)
+		.set({ state: "failed", endedAt: now })
+		.where(and(eq(flowSteps.runId, runId), inArray(flowSteps.state, ["running", "waiting"])))
+		.run();
+}
+
+const approvalAt = (runId: string, stepId: string) =>
+	and(eq(flowApprovals.runId, runId), eq(flowApprovals.stepId, stepId));
+
+export function getFlowApproval(db: Db, runId: string, stepId: string): FlowApproval | null {
+	return db.select().from(flowApprovals).where(approvalAt(runId, stepId)).get() ?? null;
+}
+
+/**
+ * Asks for the answer to an action. Asked again about the same action it keeps the answer and its
+ * time; about a changed one it asks anew. Null when the run has ended or the step asks nothing.
+ */
+export function requestFlowApproval(
+	db: Db,
+	runId: string,
+	stepId: string,
+	action: string,
+	digest: string,
+	now: number,
+): FlowApproval | null {
+	if (!isOpen(db, runId)) return null;
+	const step = getFlowRun(db, runId)?.definition.steps.find((each) => each.id === stepId);
+	if (step?.kind !== "approval") return null;
+	const asked = getFlowApproval(db, runId, stepId);
+	if (asked?.digest !== digest) {
+		db.delete(flowApprovals).where(approvalAt(runId, stepId)).run();
+		db.insert(flowApprovals)
+			.values({
+				runId,
+				stepId,
+				action,
+				digest,
+				approver: step.approver,
+				state: "pending",
+				expiresAt: now + step.expiresSeconds * 1000,
+			})
+			.run();
+	}
+	if (getFlowApproval(db, runId, stepId)?.state === "pending") {
+		db.update(flowSteps).set({ state: "waiting" }).where(stepAt(runId, stepId)).run();
+		db.update(flowRuns).set({ state: "waiting" }).where(eq(flowRuns.id, runId)).run();
+	}
+	return getFlowApproval(db, runId, stepId);
+}
+
+/** A member's answer, taken once, in time, from a role that may give it. */
+export function decideFlowApproval(
+	db: Db,
+	runId: string,
+	stepId: string,
+	input: unknown,
+	now: number,
+): FlowApproval | FlowRefusal {
+	const { digest, approve, by, role } = zodParse(flowDecision, input);
+	const asked = getFlowApproval(db, runId, stepId);
+	if (!asked || !isOpen(db, runId)) return refused("Nothing waits for this answer");
+	if (asked.approver === "admin" && role === "member") {
+		return refused("An owner or admin answers this");
+	}
+	if (asked.state !== "pending") return refused("It was answered already");
+	if (now >= asked.expiresAt) return refused("The time to answer has passed");
+	if (asked.digest !== digest) return refused("The action changed. Look at it again");
+	db.update(flowApprovals)
+		.set({ state: approve ? "approved" : "rejected", decidedBy: by, decidedAt: now })
+		.where(approvalAt(runId, stepId))
+		.run();
+	return getFlowApproval(db, runId, stepId) as FlowApproval;
+}
+
+/** Closes a wait that is over: an answer given stands, an unanswered one expires. */
+export function closeFlowApproval(db: Db, runId: string, stepId: string): FlowApproval | null {
+	db.update(flowApprovals)
+		.set({ state: "expired" })
+		.where(and(approvalAt(runId, stepId), eq(flowApprovals.state, "pending")))
+		.run();
+	return getFlowApproval(db, runId, stepId);
+}
+
+/**
+ * Where a secret may go: the one origin it was first sent to, here or by an MCP server. Returns the
+ * sealed value to open, or why not.
+ */
+export function flowSecretFor(
+	db: Db,
+	{ envSetId, name }: { envSetId: string; name: string },
+	origin: string,
+): { sealed: string } | FlowRefusal {
+	const send = secretSends(db, envSetId).get(name);
+	if (!send) return refused(`There is no secret ${name}`);
+	if (send.contested !== null || (send.sentTo !== null && send.sentTo !== origin)) {
+		return refused(`${name} is not sent to ${origin}. Enter it again to use it there`);
+	}
+	bindSecret(db, envSetId, name, origin);
+	return { sealed: send.sealed };
 }

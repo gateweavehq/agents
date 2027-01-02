@@ -40,13 +40,17 @@ export const FLOW_LIMITS = {
 	path: 200,
 	compared: 1000,
 	/** One HTTP request. */
-	requestSeconds: 60,
+	requestSeconds: 30,
+	/** What is kept of an HTTP answer, in bytes. */
+	answerBytes: 64 * 1024,
+	/** Runs of a workspace that have not ended, at once. */
+	running: 5,
 	/** One wait, or how long an approval stays open: 30 days. */
 	waitSeconds: 30 * 24 * 60 * 60,
 	/** A run's input as JSON, in characters. */
 	input: 64 * 1024,
 	/** A step's result as JSON, and its error, in characters. */
-	result: 4000,
+	result: 400_000,
 	error: 1000,
 	shownRuns: 50,
 } as const;
@@ -109,6 +113,8 @@ const header = strictObject({
 		strictObject({ secret: flowSecretRef }),
 	]),
 });
+
+export type FlowSecretRef = v.InferOutput<typeof flowSecretRef>;
 
 export const flowStep = discriminatedUnion("kind", [
 	strictObject({ ...stepBase, kind: v.literal("agent"), agentId: registryRowId, prompt: text }),
@@ -288,8 +294,15 @@ function asText(value: unknown): string {
  * The text with each `{{path}}` filled in, once: a `{{…}}` inside a value that was filled in stays
  * as it is, since what a run reads is data.
  */
-export function fillFlowText(template: string, context: FlowContext): string {
-	return template.replace(PLACEHOLDER, (_, at: string) => asText(readFlowPath(context, at.trim())));
+export function fillFlowText(
+	template: string,
+	context: FlowContext,
+	/** Makes a value safe where it lands, such as in an address. */
+	encode: (value: string) => string = (value) => value,
+): string {
+	return template.replace(PLACEHOLDER, (_, at: string) =>
+		encode(asText(readFlowPath(context, at.trim()))),
+	);
 }
 
 export function flowConditionHolds(
@@ -340,6 +353,32 @@ export interface FlowRunStep {
 	result: string | null;
 	error: string | null;
 }
+
+export const FLOW_APPROVAL_STATES = ["pending", "approved", "rejected", "expired"] as const;
+
+/** A person's answer a run waits for, about one exact action. */
+export interface FlowApproval {
+	runId: string;
+	stepId: string;
+	/** What is to be approved, as JSON text. */
+	action: string;
+	/** The action's SHA-256: an answer names it, so it is about what was shown. */
+	digest: string;
+	approver: "admin" | "member";
+	state: (typeof FLOW_APPROVAL_STATES)[number];
+	expiresAt: number;
+	decidedBy: string | null;
+	decidedAt: number | null;
+}
+
+export const flowDecision = strictObject({
+	digest: written(64),
+	approve: boolean(),
+	by: written(200),
+	/** The member's role in the workspace, as the server read it. */
+	role: picklist(["owner", "admin", "member"]),
+});
+export type FlowDecision = v.InferInput<typeof flowDecision>;
 
 export interface FlowRunDetail extends FlowRun {
 	/** The input as JSON text. */

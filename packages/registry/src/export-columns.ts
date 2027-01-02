@@ -238,4 +238,5 @@ export const LEFT_OUT_TABLES: Record<string, string> = {
 	flow_versions: "a pilot that is off, not in the export yet",
 	flow_runs: "run history, for a full copy",
 	flow_steps: "run history, for a full copy",
+	flow_approvals: "run history, for a full copy",
 };

@@ -12,6 +12,7 @@ import {
 	APPLICATION_STATES,
 	ASSET_KINDS,
 	type DesignatedCheck,
+	FLOW_APPROVAL_STATES,
 	FLOW_RUN_STATES,
 	FLOW_STEP_STATES,
 	type FlowDefinition,
@@ -1531,6 +1532,10 @@ export const flows = sqliteTable("flows", {
 	createdBy: text("created_by").notNull(),
 	createdAt: integer("created_at").notNull(),
 	updatedAt: integer("updated_at").notNull(),
+	/** The sealed secret its webhook deliveries are signed with; none until one is made. */
+	webhookSealed: text("webhook_sealed"),
+	/** When a flow that is on and scheduled starts next. */
+	nextRunAt: integer("next_run_at"),
 });
 
 /** A flow's definitions. A saved one never changes (a trigger in its migration refuses it). */
@@ -1583,6 +1588,25 @@ export const flowSteps = sqliteTable(
 		endedAt: integer("ended_at"),
 		result: text("result"),
 		error: text("error"),
+	},
+	(table) => [primaryKey({ columns: [table.runId, table.stepId] })],
+);
+
+/** The answers flow runs wait for, one a step. */
+export const flowApprovals = sqliteTable(
+	"flow_approvals",
+	{
+		runId: text("run_id")
+			.notNull()
+			.references(() => flowRuns.id),
+		stepId: text("step_id").notNull(),
+		action: text("action").notNull(),
+		digest: text("digest").notNull(),
+		approver: text("approver", { enum: ["admin", "member"] }).notNull(),
+		state: text("state", { enum: FLOW_APPROVAL_STATES }).notNull(),
+		expiresAt: integer("expires_at").notNull(),
+		decidedBy: text("decided_by"),
+		decidedAt: integer("decided_at"),
 	},
 	(table) => [primaryKey({ columns: [table.runId, table.stepId] })],
 );

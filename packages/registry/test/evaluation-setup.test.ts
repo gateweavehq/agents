@@ -421,6 +421,7 @@ it("migrates historical drafts without reconstructing settings from the live age
 		storage.sql.exec("DROP TABLE check_receipts");
 		storage.sql.exec("DROP TABLE check_turns");
 		storage.sql.exec("ALTER TABLE runs DROP COLUMN check_start");
+		storage.sql.exec("DROP TABLE flow_approvals");
 		storage.sql.exec("DROP TABLE flow_steps");
 		storage.sql.exec("DROP TABLE flow_runs");
 		storage.sql.exec("DROP TABLE flow_versions");
