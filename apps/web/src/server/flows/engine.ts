@@ -4,11 +4,15 @@
  * what its steps return holds no secret.
  */
 import {
+	FLOW_LIMITS,
 	type FlowContext,
 	type FlowRunDetail,
 	type FlowStep,
 	fillFlowText,
+	flowAgentMessage,
 	flowConditionHolds,
+	RUN_TIMEOUT_MS,
+	type RunStatus,
 } from "@gateweave/agents-model";
 import type { RegistryDO } from "@gateweave/agents-registry";
 import type { TrackCallResult, TrackWriteTool } from "@gateweave/agents-runtime";
@@ -26,6 +30,8 @@ export type FlowRegistry = {
 		| "endFlowRun"
 		| "requestFlowApproval"
 		| "closeFlowApproval"
+		| "admitFlowTask"
+		| "getRun"
 		| "flowSecret"
 		| "flowServer"]: (
 		...args: Parameters<RegistryDO[K]>
@@ -38,6 +44,14 @@ export type Track = (
 	tool: TrackWriteTool,
 	args: Record<string, string>,
 ) => Promise<TrackCallResult>;
+
+/** The conversations agents answer in. */
+export interface Agents {
+	/** Begins the one run a conversation was opened for; it goes on by itself (`outsideTurn`). */
+	begin(conversationId: string, message: string): Promise<{ runId: string | null; error?: string }>;
+	/** What a run answered; null when there is no answer there. */
+	answer(conversationId: string, runId: string): Promise<string | null>;
+}
 
 export interface DurableStep {
 	do<T extends Rpc.Serializable<T>>(
@@ -61,6 +75,24 @@ const SEND = { retries: { limit: 0, delay: 0 }, timeout: 120_000 };
 /** A call that carries a stable key, which Track takes once however often it arrives. */
 const KEYED = { retries: { limit: 3, delay: 10_000 }, timeout: 120_000 };
 
+/** Long enough together that a start which was cut off may be taken over, after a minute. */
+const START = { retries: { limit: 5, delay: 20_000 }, timeout: 60_000 };
+
+/** The first look at an agent's run, and the longest time between two looks. */
+const LOOK_FIRST = 5000;
+const LOOK_LONGEST = 2 * 60_000;
+/** A run that reached its longest is closed by the registry's alarm, which may be a little late. */
+const LOOK_UNTIL = RUN_TIMEOUT_MS + 10 * 60_000;
+
+/** Why an agent's run that did not succeed ended, where the run itself does not say. */
+const AGENT_ENDED: Record<Exclude<RunStatus, "running" | "succeeded">, string> = {
+	failed: "The agent's run failed",
+	"step-limit": "The agent's run reached its most steps before it was done",
+	stopped: "The agent's run was stopped",
+	interrupted: "The agent's run was cut short",
+	refused: "The agent's run was refused",
+};
+
 /** A step that ends the run, as failed or as meant. */
 class Ended extends Error {
 	constructor(
@@ -72,12 +104,19 @@ class Ended extends Error {
 	}
 }
 
+/** How an answer may repeat a value it was sent: as it is, in JSON, or in an address. */
+function writtenForms(secret: string): string[] {
+	const forms = [secret, JSON.stringify(secret).slice(1, -1), encodeURIComponent(secret)];
+	return [...new Set(forms)].filter((form) => form !== "");
+}
+
 export async function walkFlow(
 	runId: string,
 	step: DurableStep,
 	registry: FlowRegistry,
 	network?: Network,
 	track?: Track,
+	agents?: Agents,
 ): Promise<void> {
 	const run = await step.do("read the run", RECORD, async () => {
 		const found: FlowRunDetail | null = await registry.getFlowRun(runId);
@@ -104,7 +143,9 @@ export async function walkFlow(
 		} catch (error) {
 			const ended = error instanceof Ended ? error : undefined;
 			const state = ended?.state ?? "failed";
-			const message = error instanceof Error ? error.message : "It failed";
+			// A durable step's error can come back named after its class, which is not for people.
+			const message =
+				error instanceof Error ? error.message.replace(/^\w*Error: /, "") : "It failed";
 			await step.do(`record ${id}`, RECORD, async () => {
 				await registry.endFlowStep(runId, id, {
 					state,
@@ -140,9 +181,67 @@ export async function walkFlow(
 				return createIssue(current);
 			case "update_issue":
 				return updateIssue(current);
-			default:
-				throw new Ended("failed", `This server does not run ${current.kind} steps yet`);
+			case "agent":
+				return agent(current);
 		}
+	}
+
+	/** An ordinary run of the agent, begun once; nothing is held open while it goes. */
+	async function agent({ id, prompt }: Extract<FlowStep, { kind: "agent" }>): Promise<string> {
+		const begun = await step.do(`start ${id}`, START, async () => {
+			if (!agents) return { refused: "This server runs no agents" };
+			const message = flowAgentMessage(prompt, context);
+			const admitted = await registry.admitFlowTask(runId, id, message);
+			switch (admitted.status) {
+				case "refused":
+				case "limited":
+					return { refused: admitted.message };
+				case "duplicate":
+					// An earlier try began it, and its answer was lost on the way.
+					if (admitted.runId) return { run: admitted.runId };
+					throw new Error("The agent's run could not be found");
+				case "starting":
+					throw new Error("The agent's run is still starting");
+				case "start": {
+					const outcome = await agents.begin(admitted.conversationId, message).catch((error) => {
+						console.error("flows: an agent's run could not be begun", error);
+						throw new Error("The agent's run could not be started");
+					});
+					if (outcome.runId !== null) return { run: outcome.runId };
+					return { refused: outcome.error ?? "The agent's run could not be started" };
+				}
+			}
+		});
+		if ("refused" in begun) throw new Ended("failed", begun.refused ?? AGENT_ENDED.refused);
+		const agentRun = begun.run;
+		const at = JSON.stringify({ runId: agentRun });
+
+		let waited = 0;
+		for (let look = 1; waited < LOOK_UNTIL; look++) {
+			// A short run is noticed soon, and a long one costs few looks.
+			const pause = Math.min(Math.max(LOOK_FIRST, Math.round(waited / 4)), LOOK_LONGEST);
+			await step.sleep(`wait for ${id} ${look}`, pause);
+			waited += pause;
+			const seen = await step.do(`look at ${id} ${look}`, READ, async () => {
+				const run = await registry.getRun(agentRun);
+				if (!run) return { ended: "The agent's run is gone" };
+				if (run.status === "running") return { running: true };
+				if (run.status !== "succeeded") return { ended: run.error ?? AGENT_ENDED[run.status] };
+				if (run.conversationId === null) return { ended: "The agent's answer was deleted" };
+				const text = await agents?.answer(run.conversationId, agentRun);
+				// The run is closed a moment before its reply is kept.
+				if (typeof text !== "string") throw new Error("The agent's answer could not be read");
+				return { text: text.slice(0, FLOW_LIMITS.agentAnswer), cut: text.length };
+			});
+			if ("running" in seen) continue;
+			if ("ended" in seen) throw new Ended("failed", seen.ended ?? AGENT_ENDED.failed, at);
+			return JSON.stringify({
+				text: seen.text,
+				runId: agentRun,
+				...((seen.cut ?? 0) > FLOW_LIMITS.agentAnswer && { cut: true }),
+			});
+		}
+		throw new Ended("failed", "The agent's run did not end in time", at);
 	}
 
 	async function createIssue(current: Extract<FlowStep, { kind: "create_issue" }>) {
@@ -254,7 +353,9 @@ export async function walkFlow(
 				if (read && answer.status >= 500) throw new Error(`It answered ${answer.status}`);
 				let body = answer.body;
 				// An answer may repeat what it was sent.
-				for (const secret of secrets) if (secret) body = body.replaceAll(secret, "[secret]");
+				for (const secret of secrets) {
+					for (const form of writtenForms(secret)) body = body.replaceAll(form, "[secret]");
+				}
 				return { result: JSON.stringify({ status: answer.status, body }) };
 			} catch (error) {
 				if (error instanceof FlowRequestRefused) return { failed: error.message };
