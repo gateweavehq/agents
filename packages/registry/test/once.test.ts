@@ -105,9 +105,9 @@ const ended = {
 } as const;
 
 /** A run that has ended, to replay. */
-async function endedRun(stub: Stub) {
+async function endedRun(stub: Stub, member = ADA) {
 	const agent = await withAgent(stub);
-	const conversation = await stub.startConversation(agent.id, ADA);
+	const conversation = await stub.startConversation(agent.id, member);
 	if (!conversation) throw new Error("No conversation");
 	const turn = await stub.beginTurn(conversation.id, "Hello");
 	if ("status" in turn) throw new Error(turn.message);
@@ -141,6 +141,20 @@ describe("a press of Replay", () => {
 		const another = await stub.replayRun(runId, 0, ADA, false, crypto.randomUUID());
 		expect(another).not.toHaveProperty("runId");
 		expect(another).toHaveProperty("conversationId");
+	});
+
+	it("never finds another person's run by its key", async () => {
+		const stub = registry();
+		const key = crypto.randomUUID();
+		const hers = await stub.replayRun(await endedRun(stub), 0, ADA, false, key);
+		if ("status" in hers) throw new Error(hers.message);
+		const turn = await stub.beginTurn(hers.conversationId, "Hello");
+		if ("status" in turn) throw new Error(turn.message);
+
+		const graces = await stub.replayRun(await endedRun(stub, GRACE), 0, GRACE, false, key);
+		if ("status" in graces) throw new Error(graces.message);
+		expect(graces).not.toHaveProperty("runId");
+		expect(await stub.getConversation(graces.conversationId, GRACE)).not.toBeNull();
 	});
 
 	it("locks nobody out when its run could not begin", async () => {

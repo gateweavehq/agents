@@ -199,7 +199,12 @@ describe("repositories", () => {
 				[other, "200"],
 			].sort(),
 		);
-		expect(api).toBeDefined();
+
+		// Uninstalling one takes its repositories alone.
+		const [back] = await stub.reconcileInstallation("100", [github("2", "api")]);
+		expect(back).toBe(api);
+		await stub.removeInstallation("200");
+		expect((await stub.listRepositories()).map((r) => r.id)).toEqual([api]);
 	});
 
 	it("refuses repositories of another installation in a reconcile", async () => {

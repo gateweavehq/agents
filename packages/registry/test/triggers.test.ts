@@ -1855,10 +1855,11 @@ describe("triggers", () => {
 		).secret;
 
 		expect(await deliver(stub, trigger.id, other)).toEqual({ status: "unauthorized" });
-		const stale = Date.now() - (TRIGGER_LIMITS.toleranceSeconds + 60) * 1000;
-		expect(await deliver(stub, trigger.id, secret, { at: stale })).toEqual({
-			status: "unauthorized",
-		});
+		// Signed rightly, but too long ago, or for a time still to come.
+		for (const way of [-1, 1]) {
+			const at = Date.now() + way * (TRIGGER_LIMITS.toleranceSeconds + 60) * 1000;
+			expect(await deliver(stub, trigger.id, secret, { at })).toEqual({ status: "unauthorized" });
+		}
 		const id = crypto.randomUUID();
 		const timestamp = String(Math.floor(Date.now() / 1000));
 		const signature = await sign(secret, id, timestamp, EVENT);
@@ -1867,6 +1868,14 @@ describe("triggers", () => {
 		).toEqual({ status: "unauthorized" });
 		expect(
 			await stub.receiveTrigger(trigger.id, { id, timestamp, signature: "v1,bm9wZQ==" }, EVENT),
+		).toEqual({ status: "unauthorized" });
+		// Only `v1` is a version we know.
+		expect(
+			await stub.receiveTrigger(
+				trigger.id,
+				{ id, timestamp, signature: signature.replace("v1,", "v2,") },
+				EVENT,
+			),
 		).toEqual({ status: "unauthorized" });
 		expect(await deliver(stub, "no-such-trigger", secret)).toEqual({ status: "not_found" });
 
@@ -1877,6 +1886,52 @@ describe("triggers", () => {
 		).toMatchObject({ status: "start" });
 		const listed = (await stub.listTriggers()).find((each) => each.id === trigger.id);
 		expect(listed?.deliveries.map((delivery) => delivery.id)).toEqual([id]);
+	});
+
+	it("refuse a delivery whose secret was replaced while its signature was checked", async () => {
+		const stub = registry();
+		const agentId = await withAgent(stub);
+		const { trigger, secret } = await create(stub, {
+			name: "New issues",
+			prompt: "Triage it",
+			target: { kind: "agent", agentId },
+		});
+		const id = crypto.randomUUID();
+		const timestamp = String(Math.floor(Date.now() / 1000));
+		const signature = await sign(secret, id, timestamp, EVENT);
+		const checked: boolean[] = [];
+		await inside(stub, async (instance) => {
+			const verify = crypto.subtle.verify.bind(crypto.subtle);
+			const verification = vi.spyOn(crypto.subtle, "verify").mockImplementation(async (...args) => {
+				checked.push(await verify(...args));
+				expect(await instance.replaceTriggerSecret(trigger.id)).toHaveProperty("secret");
+				return true;
+			});
+			try {
+				expect(
+					await instance.receiveTrigger(trigger.id, { id, timestamp, signature }, EVENT),
+				).toEqual({ status: "unauthorized" });
+			} finally {
+				verification.mockRestore();
+			}
+		});
+		// The signature itself was right.
+		expect(checked).toEqual([true]);
+		expect((await stub.listTriggers())[0]?.deliveries).toEqual([]);
+	});
+
+	it("take nothing once the workspace is marked deleted", async () => {
+		const stub = registry();
+		const agentId = await withAgent(stub);
+		const { trigger, secret } = await create(stub, {
+			name: "New issues",
+			prompt: "Triage it",
+			target: { kind: "agent", agentId },
+		});
+		expect(await deliver(stub, trigger.id, secret)).toMatchObject({ status: "start" });
+		await stub.markWorkspaceDeleted();
+		expect(await deliver(stub, trigger.id, secret)).toEqual({ status: "not_found" });
+		expect((await stub.listTriggers())[0]?.deliveries).toHaveLength(1);
 	});
 
 	it("admits only original signed Mail bytes and deduplicates the inbound message across deliveries", async () => {
@@ -2814,6 +2869,46 @@ describe("triggers", () => {
 			triggerId: trigger.id,
 			triggerName: null,
 		});
+	});
+
+	it("have their runs replayed by owners and admins, and by no other member", async () => {
+		const stub = registry();
+		await stub.saveProviderKey({ provider: "anthropic", key: KEY }, "Ada");
+		const agentId = await withAgent(stub);
+		const { trigger, secret } = await create(stub, {
+			name: "New issues",
+			prompt: "Triage it",
+			target: { kind: "agent", agentId },
+		});
+		const { turn } = await run(stub, trigger.id, secret);
+		await stub.finishRun(turn.runId, { ...FINISHED, endedAt: Date.now() });
+		expect(await stub.replayRun(turn.runId, 0, ADA, false)).toEqual({
+			status: "refused",
+			message: "Only whoever started a run can replay it, and owners and admins a trigger's",
+		});
+		expect(await stub.replayRun(turn.runId, 0, ADA, true)).toHaveProperty("conversationId");
+	});
+
+	it("go with their agent, and leave those of other agents and teams", async () => {
+		const stub = registry();
+		const leaving = await withAgent(stub, "Leaving");
+		const staying = await withAgent(stub, "Staying");
+		const team = await stub.createTeam({ name: "Triage", description: null, lead: staying });
+		const targets: TriggerInput["target"][] = [
+			{ kind: "agent", agentId: leaving },
+			{ kind: "agent", agentId: staying },
+			{ kind: "team", teamId: team.id },
+		];
+		const made: string[] = [];
+		for (const target of targets) {
+			made.push((await create(stub, { name: "Issues", prompt: "Triage it", target })).trigger.id);
+		}
+		const left = async () => (await stub.listTriggers()).map((each) => each.id).toSorted();
+		expect(await left()).toEqual(made.toSorted());
+		await stub.removeAgent(leaving);
+		expect(await left()).toEqual(made.slice(1).toSorted());
+		await stub.deleteTeam(team.id);
+		expect(await left()).toEqual(made.slice(1, 2));
 	});
 });
 
