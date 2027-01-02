@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-r
 import { Play } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
+import { DeleteFlow } from "#/components/flows/delete-flow";
 import { FlowEditor } from "#/components/flows/flow-editor";
 import { FlowStateBadge, FlowSwitchBadge } from "#/components/flows/flow-labels";
 import { CopyField, message } from "#/components/registry/triggers";
@@ -22,6 +23,7 @@ import { isAdmin, useMyRole, useWorkspace } from "#/components/workspace/context
 import { Notice } from "#/components/workspace/notice";
 import { inputJson, readsInput, STEP_KINDS, stepName, stepSummary } from "#/lib/flow-form";
 import {
+	type DeletedFlowPage,
 	type FlowPage,
 	type FlowRunEntry,
 	getFlow,
@@ -41,12 +43,37 @@ export const Route = createFileRoute("/$workspace/flows/$flowId/")({
 
 function FlowRoute() {
 	const data = Route.useLoaderData();
-	useDocumentTitle(data?.flow.name);
+	useDocumentTitle(data ? ("deleted" in data ? data.deleted.name : data.flow.name) : undefined);
 	useRefreshWhile(
 		data?.runs.some(({ state }) => state === "queued" || state === "running") ?? false,
 	);
 	if (!data) return <Notice title="Flow not found" />;
+	if ("deleted" in data) return <DeletedFlowView data={data} />;
 	return <FlowView key={data.flow.id} data={data} />;
+}
+
+/** A deleted flow's page: its name and the runs it had, which an old link still finds. */
+function DeletedFlowView({ data: { deleted, runs } }: { data: DeletedFlowPage }) {
+	const { slug } = useWorkspace();
+	return (
+		<div className="mx-auto max-w-3xl space-y-8 px-4 py-10 sm:px-6">
+			<header className="space-y-1">
+				<Link
+					to="/$workspace/flows"
+					params={{ workspace: slug }}
+					className="text-sm text-muted-foreground hover:text-foreground"
+				>
+					Flows
+				</Link>
+				<h1 className="text-xl font-semibold tracking-tight break-words">{deleted.name}</h1>
+				<p className="text-sm text-muted-foreground">
+					Deleted on <DateTime at={deleted.deletedAt} />. Nothing starts it any more; its runs can
+					still be read.
+				</p>
+			</header>
+			<Runs runs={runs} flowId={deleted.id} />
+		</div>
+	);
 }
 
 function FlowView({ data }: { data: FlowPage }) {
@@ -56,6 +83,9 @@ function FlowView({ data }: { data: FlowPage }) {
 	const { flow, starts, choices, runs, webhookUrl } = data;
 	// The version the form was opened on, or that it saved last.
 	const [base, setBase] = useState(flow.version);
+	// A form begins anew only when someone asks for the saved version.
+	const [form, setForm] = useState(0);
+	const [unsaved, setUnsaved] = useState(false);
 
 	return (
 		<div className="mx-auto max-w-3xl space-y-8 px-4 py-10 sm:px-6">
@@ -80,7 +110,7 @@ function FlowView({ data }: { data: FlowPage }) {
 						</p>
 					)}
 				</div>
-				{admin && <FlowActions data={data} />}
+				{admin && <FlowActions data={data} unsaved={unsaved} />}
 			</header>
 			{webhookUrl && <Webhook data={data} url={webhookUrl} />}
 			{admin ? (
@@ -91,16 +121,24 @@ function FlowView({ data }: { data: FlowPage }) {
 							className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm"
 						>
 							<p>Someone else changed this flow. What you wrote here cannot be saved over it.</p>
-							<Button size="sm" variant="outline" onClick={() => setBase(flow.version)}>
+							<Button
+								size="sm"
+								variant="outline"
+								onClick={() => {
+									setBase(flow.version);
+									setForm(form + 1);
+								}}
+							>
 								Load their version
 							</Button>
 						</div>
 					)}
 					<FlowEditor
-						key={flow.version > base ? "mine" : base}
+						key={form}
 						first={flow.definition}
 						choices={choices}
 						saveLabel="Save"
+						onUnsaved={setUnsaved}
 						onSave={async (definition) => {
 							const saved = await saveFlow({
 								data: { slug, flow: { id: flow.id, baseVersion: base, definition } },
@@ -167,7 +205,7 @@ function Runs({ runs, flowId }: { runs: FlowRunEntry[]; flowId: string }) {
 	);
 }
 
-function FlowActions({ data: { flow } }: { data: FlowPage }) {
+function FlowActions({ data: { flow }, unsaved }: { data: FlowPage; unsaved: boolean }) {
 	const { slug } = useWorkspace();
 	const router = useRouter();
 	const navigate = useNavigate();
@@ -205,14 +243,16 @@ function FlowActions({ data: { flow } }: { data: FlowPage }) {
 	}
 
 	return (
-		<div className="flex gap-2">
+		<div className="flex flex-wrap gap-2">
+			<DeleteFlow slug={slug} flowId={flow.id} name={flow.name} />
 			<Button size="sm" variant="outline" disabled={pending} onClick={turn}>
 				{flow.enabled ? "Turn off" : "Turn on"}
 			</Button>
 			<Button
 				size="sm"
-				disabled={pending || !flow.enabled}
-				title={flow.enabled ? undefined : "Turn it on first"}
+				// A run is of the saved version, so what was changed since would be missed in it.
+				disabled={pending || !flow.enabled || unsaved}
+				title={!flow.enabled ? "Turn it on first" : unsaved ? "Save your changes first" : undefined}
 				onClick={async () => {
 					if (readsInput(flow.definition)) return setAsking(true);
 					setPending(true);

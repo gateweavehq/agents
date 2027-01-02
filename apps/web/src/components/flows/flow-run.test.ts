@@ -123,6 +123,7 @@ it("says until when a wait goes on", () => {
 		choices,
 		everything: true,
 		agentRuns: true,
+		mayStop: true,
 	};
 	const shown = renderToStaticMarkup(createElement(FlowRunSteps, { slug: "ws", data }));
 	expect(shown).toContain("Waits 2 hours");

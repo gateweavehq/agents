@@ -1,0 +1,1 @@
+ALTER TABLE `flows` ADD `deleted_at` integer;

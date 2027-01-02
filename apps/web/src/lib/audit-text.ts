@@ -208,6 +208,10 @@ export function auditSentence(event: AuditEvent, people: People): string {
 			return `turned the flow ${label} off`;
 		case "flow.secretReplaced":
 			return `gave the flow ${label}'s webhook a new secret`;
+		case "flow.runStopped":
+			return `stopped a run of the flow ${label}`;
+		case "flow.deleted":
+			return `deleted the flow ${label}`;
 		case "trackTriage.setUp":
 			return `set up Track triage with the agent ${label}${trackHost(detail.track)}`;
 		case "trackWork.setUp":

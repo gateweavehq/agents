@@ -345,6 +345,181 @@ describe("the run of a flow's agent step", () => {
 	});
 });
 
+describe("a run a person stops", () => {
+	it("ends where it is, goes no further and takes no answer", async () => {
+		const stub = registry();
+		const flow = await switchedOn(stub);
+		const run = await started(stub, flow.id);
+		await stub.beginFlowStep(run.id, "draft");
+		await stub.endFlowStep(run.id, "draft", { state: "succeeded", result: '{"text":"Hi"}' });
+		await stub.beginFlowStep(run.id, "check");
+		const asked = await stub.requestFlowApproval(run.id, "check", '{"message":"Send Hi?"}');
+		const stopped = await stub.stopFlowRun(run.id);
+		if ("status" in stopped) throw new Error(stopped.message);
+		expect(stopped.conversations).toEqual([]);
+		expect(stopped.run).toMatchObject({ state: "stopped", endedAt: expect.any(Number) });
+		expect(stopped.run.steps).toMatchObject([
+			{ stepId: "draft", state: "succeeded", result: '{"text":"Hi"}' },
+			{ stepId: "check", state: "stopped", error: "The run was stopped here" },
+		]);
+		expect(await stub.getFlowApproval(run.id, "check")).toMatchObject({ state: "expired" });
+		expect(
+			await stub.decideFlowApproval(run.id, "check", {
+				digest: asked?.digest ?? "",
+				approve: true,
+				by: ADA,
+				role: "owner",
+			}),
+		).toMatchObject({ status: "refused" });
+		// What the step under way still reports changes nothing.
+		await stub.endFlowStep(run.id, "check", { state: "succeeded", result: "{}" });
+		expect(await stub.beginFlowStep(run.id, "check")).toBe(false);
+		expect((await stub.getFlowRun(run.id))?.steps[1]?.state).toBe("stopped");
+		expect(await stub.stopFlowRun(run.id)).toMatchObject({
+			status: "refused",
+			message: "The run has ended already",
+		});
+		expect(await stub.stopFlowRun(crypto.randomUUID())).toMatchObject({ code: "missing" });
+	});
+
+	it("names the agent still at work, and begins none that had not", async () => {
+		const stub = registry();
+		const agent = await stub.createAgent({
+			name: "Writer",
+			description: null,
+			provider: "anthropic",
+			model: "claude-sonnet-5-5",
+			instructions: null,
+		});
+		const steps = [{ id: "draft", kind: "agent" as const, agentId: agent.id, prompt: "Draft" }];
+		const flow = await stub.saveFlow({ definition: { ...definition(), steps } }, ADA);
+		if ("status" in flow) throw new Error(flow.message);
+		await stub.setFlowEnabled(flow.id, true);
+		const admitted = async () => {
+			const run = await started(stub, flow.id);
+			await stub.beginFlowStep(run.id, "draft");
+			const task = await stub.admitFlowTask(run.id, "draft", "Draft");
+			if (task.status !== "start") throw new Error(task.status);
+			return { run, conversationId: task.conversationId };
+		};
+
+		const early = await admitted();
+		expect(await stub.stopFlowRun(early.run.id)).toMatchObject({ conversations: [] });
+		expect(await stub.beginOutsideTurn(early.conversationId, "Draft")).toMatchObject({
+			status: "refused",
+			message: "This task has had its run already",
+		});
+
+		const late = await admitted();
+		await runInDurableObject(stub, (_, state) => {
+			state.storage.sql.exec(
+				"UPDATE outside_tasks SET status = 'started', run_id = 'r' WHERE conversation_id = ?",
+				late.conversationId,
+			);
+		});
+		expect(await stub.stopFlowRun(late.run.id)).toMatchObject({
+			conversations: [late.conversationId],
+		});
+	});
+});
+
+describe("a deleted flow", () => {
+	it("is not deleted while a run of it has not ended", async () => {
+		const stub = registry();
+		const flow = await switchedOn(stub);
+		const run = await started(stub, flow.id);
+		expect(await stub.deleteFlow(flow.id)).toMatchObject({
+			status: "refused",
+			code: "open",
+			message: "A run of this flow has not ended. Stop it first",
+			runs: [run.id],
+		});
+		expect(await stub.getFlow(flow.id)).not.toBeNull();
+		await stub.stopFlowRun(run.id);
+		expect(await stub.deleteFlow(flow.id)).toMatchObject({ id: flow.id, name: "Release note" });
+	});
+
+	it("is gone from everywhere but its runs, which keep its name", async () => {
+		const stub = registry();
+		const flow = await switchedOn(stub);
+		const run = await started(stub, flow.id);
+		await stub.endFlowRun(run.id, "succeeded");
+		const unused = await made(stub);
+		await stub.deleteFlow(unused.id);
+		expect(await stub.getDeletedFlow(flow.id)).toBeNull();
+		expect(await stub.listDeletedFlows()).toEqual([]);
+		await stub.deleteFlow(flow.id);
+		// One that never ran has nothing left to read.
+		expect(await stub.listDeletedFlows()).toMatchObject([{ id: flow.id, name: "Release note" }]);
+
+		expect(await stub.listFlows()).toEqual([]);
+		expect(await stub.listFlowEntries()).toEqual([]);
+		expect(await stub.getFlow(flow.id)).toBeNull();
+		expect(await stub.flowStarts(flow.id)).toBeNull();
+		expect(await stub.setFlowEnabled(flow.id, true)).toBeNull();
+		expect(await stub.startFlowRun(flow.id, { startedBy: ADA })).toMatchObject({
+			code: "missing",
+		});
+		expect(
+			await stub.saveFlow({ id: flow.id, baseVersion: 1, definition: definition("New") }, ADA),
+		).toMatchObject({ status: "refused" });
+		expect(await stub.deleteFlow(flow.id)).toMatchObject({ code: "missing", runs: [] });
+
+		expect(await stub.getDeletedFlow(flow.id)).toMatchObject({ name: "Release note" });
+		expect(await stub.listFlowRuns(flow.id)).toMatchObject([{ id: run.id, state: "succeeded" }]);
+		expect((await stub.getFlowRun(run.id))?.definition.name).toBe("Release note");
+	});
+
+	it("makes room for another one", async () => {
+		const stub = registry();
+		const flow = await made(stub);
+		await runInDurableObject(stub, (_, state) => {
+			for (let n = 1; n < FLOW_LIMITS.perWorkspace; n++) {
+				state.storage.sql.exec(
+					"INSERT INTO flows (id, name, version, created_by, created_at, updated_at) VALUES (?, 'x', 1, 'a', 1, 1)",
+					`f${n}`,
+				);
+			}
+		});
+		expect(await stub.saveFlow({ definition: definition() }, ADA)).toMatchObject({
+			status: "refused",
+		});
+		await stub.deleteFlow(flow.id);
+		expect(await stub.saveFlow({ definition: definition() }, ADA)).toMatchObject({ version: 1 });
+	});
+
+	it("takes no webhook delivery, and its secret is removed", async () => {
+		const stub = registry();
+		const flow = await triggered(stub, { kind: "webhook" });
+		const held = await stub.setFlowWebhook(flow.id);
+		if ("status" in held) throw new Error(held.message);
+		await stub.deleteFlow(flow.id);
+		const headers = await signed(held.secret, "d-1", "{}");
+		expect(await stub.receiveFlowDelivery(flow.id, headers, "{}")).toEqual({
+			status: "not_found",
+		});
+		expect(await stub.setFlowWebhook(flow.id)).toMatchObject({ status: "refused" });
+		await runInDurableObject(stub, (_, state) => {
+			const row = state.storage.sql.exec("SELECT webhook_sealed AS sealed FROM flows").one();
+			expect(row.sealed).toBeNull();
+		});
+	});
+
+	it("is started by its schedule no more", async () => {
+		const stub = registry();
+		const flow = await triggered(stub, {
+			kind: "schedule",
+			schedule: { cron: "0 9 * * *", timeZone: "UTC" },
+		});
+		expect((await stub.flowStarts(flow.id))?.nextRunAt).toEqual(expect.any(Number));
+		await stub.deleteFlow(flow.id);
+		await runInDurableObject(stub, (_, state) => {
+			const row = state.storage.sql.exec("SELECT next_run_at AS at FROM flows").one();
+			expect(row.at).toBeNull();
+		});
+	});
+});
+
 /** A delivery signed as Standard Webhooks has it. */
 async function signed(secret: string, id: string, body: string) {
 	const timestamp = String(Math.floor(Date.now() / 1000));

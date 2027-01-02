@@ -386,7 +386,7 @@ export class ConversationAgent extends AIChatAgent<Cloudflare.Env> {
 	#evidenceDelivery = new CheckEvidenceDelivery();
 	/** The turn `nestedTurn` or `triggerTurn` began, which the next `onChatMessage` takes up. */
 	#begun: (ConversationTurn & Pick<NestedTurnRequest, "parentTargets">) | null = null;
-	/** Stops the nested turn under way, when the turn waiting for it stops. */
+	/** Stops the nested turn under way, when the turn or the flow waiting for it stops. */
 	#stopNested: AbortController | null = null;
 	/** Why the turn under way failed, in the app's words; null while it has not. */
 	#failure: string | null = null;
@@ -811,7 +811,7 @@ export class ConversationAgent extends AIChatAgent<Cloudflare.Env> {
 		return { runId: turn.runId };
 	}
 
-	/** Stops the nested turn under way. */
+	/** Stops the nested turn or the outside task's turn under way. */
 	stopNestedTurn(): void {
 		this.#stopNested?.abort();
 	}
@@ -960,8 +960,16 @@ ${runPageNote(runs, turn.runId)}`
 	 */
 	async outsideTurn(text: string): Promise<TriggerTurnOutcome> {
 		const { conversationId, registry } = this.#parties();
+		const stop = new AbortController();
+		this.#stopNested = stop;
 		const turn = await registry.beginOutsideTurn(conversationId, text);
 		if ("status" in turn) return { runId: null, error: turn.message };
+		if (stop.signal.aborted) {
+			// Stopped in the moment its run began: nothing would end that run, as no turn follows.
+			const finish = new RunRecorder(this.#sql, turn.runId, turn.agent).finish("stopped", null);
+			if (finish) await this.#report(registry, turn.runId, finish, turn.agent.provider);
+			return { runId: turn.runId };
+		}
 		this.#begun = turn;
 		const message: UIMessage = {
 			id: crypto.randomUUID(),
@@ -971,7 +979,7 @@ ${runPageNote(runs, turn.runId)}`
 			metadata: OUTSIDE_TASK_MESSAGE_METADATA,
 			parts: [{ type: "text", text }],
 		};
-		const done = this.saveMessages((messages) => [...messages, message]);
+		const done = this.saveMessages((messages) => [...messages, message], { signal: stop.signal });
 		this.keepAliveWhile(() => done).catch((error: unknown) =>
 			console.error("An outside task's turn failed", failureForLogs(error)),
 		);

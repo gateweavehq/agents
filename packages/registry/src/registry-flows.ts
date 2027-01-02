@@ -1,4 +1,5 @@
 import type {
+	DeletedFlow,
 	Flow,
 	FlowApproval,
 	FlowDecision,
@@ -20,17 +21,21 @@ import {
 	beginFlowStep,
 	closeFlowApproval,
 	decideFlowApproval,
+	deleteFlow,
 	endFlowRun,
 	endFlowStep,
+	type FlowDeletion,
 	type FlowRefusal,
 	type FlowStepEnd,
 	flowSecretFor,
 	flowStarts,
 	flowWebhook,
+	getDeletedFlow,
 	getFlow,
 	getFlowApproval,
 	getFlowRun,
 	hasOpenFlowRuns,
+	listDeletedFlows,
 	listFlowEntries,
 	listFlowRuns,
 	listFlows,
@@ -42,10 +47,11 @@ import {
 	setFlowWebhookSecret,
 	startFlowRun,
 	startScheduledFlows,
+	stopFlowRun,
 } from "./flows";
 import { stateDigest } from "./hash";
 import { setterName } from "./inline-checks";
-import { admitFlowTask, type OutsideAdmission } from "./outside-tasks";
+import { admitFlowTask, type OutsideAdmission, stopFlowTasks } from "./outside-tasks";
 import { triggerDelivery } from "./registry-do-checks";
 import type { Db } from "./state";
 import { newTriggerSecret, verifyDelivery } from "./triggers";
@@ -64,6 +70,12 @@ export type FlowDelivery =
 	| { status: "run"; run: Pick<FlowRunDetail, "id" | "state"> }
 	| { status: "unauthorized" | "not_found" | "skipped" }
 	| { status: "refused" | "limited" | "too_large"; message: string };
+
+/** A run a person stopped, and the conversations of its agents that are still at work. */
+export interface StoppedFlowRun {
+	run: FlowRunDetail;
+	conversations: string[];
+}
 
 const webhookPlace = (flowId: string) => `flow-webhook:${flowId}`;
 /** How often the runs that have not ended are looked after. */
@@ -137,6 +149,29 @@ export class RegistryFlows {
 		const id = zodParse(rowId, flowId);
 		const to = zodParse(flowEnabled, enabled);
 		return this.#write(() => setFlowEnabled(this.#db, id, to, Date.now()));
+	}
+
+	getDeletedFlow(flowId: string): DeletedFlow | null {
+		return this.#on() ? getDeletedFlow(this.#db, zodParse(rowId, flowId)) : null;
+	}
+
+	listDeletedFlows(): DeletedFlow[] {
+		return this.#on() ? listDeletedFlows(this.#db) : [];
+	}
+
+	deleteFlow(flowId: string): FlowSummary | FlowDeletion {
+		if (!this.#on()) return { ...OFF, runs: [] };
+		const id = zodParse(rowId, flowId);
+		return this.#write(() => deleteFlow(this.#db, id, Date.now()));
+	}
+
+	stopFlowRun(runId: string): StoppedFlowRun | FlowRefusal {
+		if (!this.#on()) return OFF;
+		const id = zodParse(rowId, runId);
+		return this.#write(() => {
+			const run = stopFlowRun(this.#db, id, Date.now());
+			return "status" in run ? run : { run, conversations: stopFlowTasks(this.#db, id) };
+		});
 	}
 
 	startFlowRun(flowId: string, input: FlowStart): FlowRunDetail | FlowRefusal {

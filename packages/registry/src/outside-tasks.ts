@@ -99,6 +99,25 @@ export function admitFlowTask(
 	return admitTask(db, input, null, now);
 }
 
+/**
+ * Takes back what the agent steps of a flow's run that was just stopped had under way: one whose
+ * run has not begun never begins. Returns the conversations whose run did, for the caller to stop.
+ */
+export function stopFlowTasks(db: Db, flowRunId: string): string[] {
+	const begun: string[] = [];
+	const run = getFlowRun(db, flowRunId);
+	for (const step of run?.definition.steps ?? []) {
+		if (!run || step.kind !== "agent") continue;
+		if (run.steps.find(({ stepId }) => stepId === step.id)?.state !== "stopped") continue;
+		const requestId = `${flowRunId}:${step.id}`;
+		const task = taskOf(db, step.agentId, triggerStarter(run.flowId), FLOW_VIA, requestId);
+		if (!task?.conversationId) continue;
+		if (task.status === "started") begun.push(task.conversationId);
+		else settleOutsideTask(db, task.conversationId, { error: "The flow's run was stopped" });
+	}
+	return begun;
+}
+
 /** The prompt a flow's author wrote for the step a task is of; null for an MCP client's task. */
 export function flowPromptOf(
 	db: Db,
