@@ -12,6 +12,9 @@ import {
 	APPLICATION_STATES,
 	ASSET_KINDS,
 	type DesignatedCheck,
+	FLOW_RUN_STATES,
+	FLOW_STEP_STATES,
+	type FlowDefinition,
 	KEYED_PROVIDERS,
 	type MailIngressPin,
 	type McpTool,
@@ -1517,4 +1520,69 @@ export const checkTurns = sqliteTable(
 		turns: integer("turns").notNull(),
 	},
 	(table) => [primaryKey({ columns: [table.externalId, table.pullNumber] })],
+);
+
+export const flows = sqliteTable("flows", {
+	id: text("id").primaryKey(),
+	name: text("name").notNull(),
+	enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+	/** The latest of its versions. */
+	version: integer("version").notNull(),
+	createdBy: text("created_by").notNull(),
+	createdAt: integer("created_at").notNull(),
+	updatedAt: integer("updated_at").notNull(),
+});
+
+/** A flow's definitions. A saved one never changes (a trigger in its migration refuses it). */
+export const flowVersions = sqliteTable(
+	"flow_versions",
+	{
+		flowId: text("flow_id")
+			.notNull()
+			.references(() => flows.id),
+		version: integer("version").notNull(),
+		definition: text("definition", { mode: "json" }).$type<FlowDefinition>().notNull(),
+		createdBy: text("created_by").notNull(),
+		createdAt: integer("created_at").notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.flowId, table.version] })],
+);
+
+export const flowRuns = sqliteTable(
+	"flow_runs",
+	{
+		id: text("id").primaryKey(),
+		flowId: text("flow_id")
+			.notNull()
+			.references(() => flows.id),
+		version: integer("version").notNull(),
+		state: text("state", { enum: FLOW_RUN_STATES }).notNull(),
+		startedBy: text("started_by").notNull(),
+		/** The same key starts one run of a flow. */
+		startKey: text("start_key"),
+		input: text("input").notNull(),
+		startedAt: integer("started_at").notNull(),
+		endedAt: integer("ended_at"),
+	},
+	(table) => [
+		uniqueIndex("flow_runs_key_idx").on(table.flowId, table.startKey),
+		index("flow_runs_flow_idx").on(table.flowId, table.startedAt),
+	],
+);
+
+export const flowSteps = sqliteTable(
+	"flow_steps",
+	{
+		runId: text("run_id")
+			.notNull()
+			.references(() => flowRuns.id),
+		position: integer("position").notNull(),
+		stepId: text("step_id").notNull(),
+		state: text("state", { enum: FLOW_STEP_STATES }).notNull(),
+		startedAt: integer("started_at"),
+		endedAt: integer("ended_at"),
+		result: text("result"),
+		error: text("error"),
+	},
+	(table) => [primaryKey({ columns: [table.runId, table.stepId] })],
 );
