@@ -33,7 +33,7 @@ import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { firstCharacter } from "#/lib/slug";
 import { cn } from "#/lib/utils";
 import { isAdmin, useMyRole, useWorkspace } from "./context";
-import { PAGES } from "./pages";
+import { pagesOf } from "./pages";
 import { SearchButton, SearchIconButton } from "./search-button";
 import { useSearch } from "./use-search";
 
@@ -162,7 +162,7 @@ const navLink =
 const activeNavLink = "bg-accent font-medium text-foreground";
 
 function Sidebar({ onSearch }: { onSearch: () => void }) {
-	const { slug, user } = useWorkspace();
+	const { slug, user, flows } = useWorkspace();
 
 	return (
 		<>
@@ -173,7 +173,7 @@ function Sidebar({ onSearch }: { onSearch: () => void }) {
 				<SearchButton onClick={onSearch} className={cn(navLink, "w-full")} />
 			</div>
 			<nav aria-label="Workspace" className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2">
-				{PAGES.map(({ to, label, icon: Icon }) => (
+				{pagesOf({ flows }).map(({ to, label, icon: Icon }) => (
 					<Link
 						key={to}
 						to={to}

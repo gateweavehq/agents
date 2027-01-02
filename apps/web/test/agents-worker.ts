@@ -21,6 +21,11 @@ import type {
 	EnvSetInput,
 	EvaluationDraft,
 	EvaluationRuntimePolicy,
+	Flow,
+	FlowApproval,
+	FlowRunDetail,
+	FlowSave,
+	FlowStart,
 	GitLabConnection,
 	GitLabConnectionInput,
 	LibraryEditInput,
@@ -223,6 +228,19 @@ export interface RegistryStub {
 	deleteSetup(setupId: string): Promise<boolean>;
 	createTeam(input: NewTeamInput): Promise<Team>;
 	listTeams(): Promise<TeamEntry[]>;
+	saveFlow(input: FlowSave, by: string): Promise<Flow>;
+	getFlow(flowId: string): Promise<Flow | null>;
+	setFlowEnabled(flowId: string, enabled: boolean): Promise<Flow | null>;
+	startFlowRun(flowId: string, input: FlowStart): Promise<FlowRunDetail>;
+	getFlowRun(runId: string): Promise<FlowRunDetail | null>;
+	beginFlowStep(runId: string, stepId: string): Promise<boolean>;
+	endFlowStep(
+		runId: string,
+		stepId: string,
+		end: { state: "succeeded" | "failed" | "stopped"; result?: string; error?: string },
+	): Promise<void>;
+	requestFlowApproval(runId: string, stepId: string, action: string): Promise<FlowApproval | null>;
+	getFlowApproval(runId: string, stepId: string): Promise<FlowApproval | null>;
 	setTeamGraph(teamId: string, graph: TeamGraphInput): Promise<Team | null>;
 	applySetup(
 		setupId: string,
@@ -551,6 +569,12 @@ export async function startAgents(
 						WIKI: {
 							name: "gateweave-agents-wiki",
 							className: "WikiWorkflow",
+							...(index === 0 ? {} : { scriptName: names[0] }),
+						},
+						// It walks nothing while FLOWS is unset, as on staging.
+						FLOW: {
+							name: "gateweave-agents-flow",
+							className: "FlowWorkflow",
 							...(index === 0 ? {} : { scriptName: names[0] }),
 						},
 					},

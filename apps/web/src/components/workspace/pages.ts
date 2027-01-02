@@ -13,6 +13,7 @@ import {
 	Network,
 	Plug,
 	Settings,
+	Workflow,
 	Wrench,
 } from "lucide-react";
 
@@ -24,6 +25,7 @@ export const PAGES = [
 	{ to: "/$workspace/wiki", label: "Wiki", icon: BookOpen },
 	{ to: "/$workspace/agents", label: "Agents", icon: Bot },
 	{ to: "/$workspace/teams", label: "Teams", icon: Network },
+	{ to: "/$workspace/flows", label: "Flows", icon: Workflow },
 	{ to: "/$workspace/chat", label: "Chat", icon: MessagesSquare },
 	{ to: "/$workspace/runs", label: "Runs", icon: Activity },
 	{ to: "/$workspace/memory", label: "Memory", icon: Brain },
@@ -34,6 +36,11 @@ export const PAGES = [
 	{ to: "/$workspace/setups", label: "Setups", icon: Layers },
 	{ to: "/$workspace/settings", label: "Settings", icon: Settings },
 ] as const;
+
+/** The pages a workspace has on this deployment: Flows only where they are turned on. */
+export function pagesOf({ flows }: { flows: boolean }) {
+	return PAGES.filter(({ to }) => flows || to !== "/$workspace/flows");
+}
 
 /** The tabs of the Settings page, with other words people look for them by. */
 export const SETTINGS_TABS = [

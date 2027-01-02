@@ -15,7 +15,7 @@ import {
 import { useEffect, useState } from "react";
 import { getNames, type Named, type NamedKind } from "#/lib/names";
 import { isAdmin, useMyRole, useWorkspace } from "./context";
-import { PAGES, SETTINGS_TABS } from "./pages";
+import { pagesOf, SETTINGS_TABS } from "./pages";
 import { SearchDialog, type SearchEntry } from "./search-dialog";
 
 const KINDS: { kind: NamedKind; heading: string; icon: LucideIcon }[] = [
@@ -31,7 +31,7 @@ const KINDS: { kind: NamedKind; heading: string; icon: LucideIcon }[] = [
 /** Agents' search: its pages and settings, what one can start, and everything with a name. */
 export function WorkspaceSearch({ onClose }: { onClose: () => void }) {
 	const navigate = useNavigate();
-	const { slug, demo } = useWorkspace();
+	const { slug, demo, flows } = useWorkspace();
 	const admin = isAdmin(useMyRole());
 	const params = { workspace: slug };
 	const [names, setNames] = useState<Named[] | "loading" | "failed">("loading");
@@ -119,7 +119,7 @@ export function WorkspaceSearch({ onClose }: { onClose: () => void }) {
 				{ heading: "Start", entries: actions },
 				{
 					heading: "Pages",
-					entries: PAGES.map((page) => ({
+					entries: pagesOf({ flows }).map((page) => ({
 						id: page.to,
 						label: page.label,
 						icon: page.icon,

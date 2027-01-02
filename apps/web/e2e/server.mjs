@@ -27,7 +27,13 @@ await startServers({
 				...built.vars,
 				BETTER_AUTH_URL: `http://localhost:${port}`,
 				EXTERNAL_MCP: "1",
+				// Off in production, where the workflow that walks a run is not bound either.
+				FLOWS: "1",
 			};
+			built.workflows = [
+				...(built.workflows ?? []).filter(({ binding }) => binding !== "FLOW"),
+				{ name: "gateweave-agents-e2e-flow", binding: "FLOW", class_name: "FlowWorkflow" },
+			];
 		},
 	}),
 });
